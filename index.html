@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Last Ride Out prototype</title>
+<meta name="theme-color" content="#1b1a18">
 <meta name="claude:search" content="A playable 3D feel prototype of a zombie survivors-like escape game. The player roams an open blockout American small town and farmland in a 3/4 isometric view, auto-attacking a growing horde, levelling up, looting buildings for truck parts and reaching a pickup truck to escape. Low-poly voxel characters, Vampire Survivors meets Left 4 Dead.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;700&family=Saira+Stencil+One&display=swap" rel="stylesheet">
@@ -147,6 +148,7 @@ button.big{min-height:54px;font:600 19px Oswald,sans-serif;letter-spacing:.3px;t
       <button id="bupg" class="alt big">Upgrades <span class="pill">Caps <b id="caps1">0</b></span></button>
       <button id="bhow" class="alt big">How to play</button>
       <button id="bgfx" class="alt">Graphics: High</button>
+      <button id="breset" class="alt">Reset save</button>
     </div>
     <p class="small" id="loading">Loading three.js…</p>
   </div>
@@ -191,6 +193,7 @@ button.big{min-height:54px;font:600 19px Oswald,sans-serif;letter-spacing:.3px;t
     <div class="btns"><button class="alt" id="hback">Back</button></div>
   </div>
 </div>
+<div id="confirm" class="ov hidden"><div class="card"><h2>Erase your save?</h2><p>This removes all caps, upgrades and unlocked survivors on this device. It can't be undone.</p><div class="btns"><button id="cyes">Erase save</button><button class="alt" id="cno">Cancel</button></div></div></div>
 <div id="lvlup" class="ov hidden"><div class="card"><h2>Level up: pick one</h2><p class="small">Keys 1, 2, 3 or tap.</p><div id="choices"></div></div></div>
 <div id="pause" class="ov hidden"><div class="card"><h2>Paused</h2><div class="btns"><button id="resume">Resume</button><button class="alt" id="quit">Restart this seed</button><button class="alt" id="pmenu">Main menu</button></div></div></div>
 <div id="end" class="ov hidden"><div class="card"><h2 id="endt">You died</h2><p id="ends"></p><div class="stats" id="endstats"></div><p id="unl"></p><div class="btns"><button id="again">Retry same seed</button><button class="alt" id="again2">New run</button><button class="alt" id="tomenu">Main menu</button></div></div></div>
@@ -202,7 +205,9 @@ button.big{min-height:54px;font:600 19px Oswald,sans-serif;letter-spacing:.3px;t
 #camb{position:fixed;right:10px;top:256px;z-index:4;min-height:36px;padding:0 10px;font-size:12px}
 #muteb{position:fixed;right:10px;top:214px;z-index:4;min-height:36px;padding:0 10px;font-size:12px}
 #barb{position:fixed;right:18px;bottom:84px;z-index:4}
-@media (hover:hover){#camb,#barb{display:none}}
+#pauseb{position:fixed;right:10px;top:298px;z-index:4;min-height:36px;padding:0 10px;font-size:12px}
+#confirm{z-index:8}
+@media (hover:hover){#camb,#barb,#pauseb{display:none}}
 </style>
 <style>
 #fade{position:fixed;inset:0;background:#0d0b09;opacity:0;pointer-events:none;transition:opacity .8s;z-index:6}
@@ -225,6 +230,7 @@ button.big{min-height:54px;font:600 19px Oswald,sans-serif;letter-spacing:.3px;t
 <button id="camb" class="alt hidden">Camera</button>
 <button id="muteb" class="alt hidden">Sound on</button>
 <button id="barb" class="alt hidden">Barricade</button>
+<button id="pauseb" class="alt hidden">Pause</button>
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script type="module">
@@ -1165,7 +1171,7 @@ function drive(dt) {
 }
 function renderLeads() { const b = $('leads'); b.innerHTML = ''; for (const l of G.leads) { if (G.parts.has(l.part)) continue; const d = document.createElement('div'); const k = document.createElement('b'); k.textContent = l.part.toUpperCase() + ': '; d.append(k, document.createTextNode(l.text)); b.appendChild(d); } }
 const MENUS = ['title', 'select', 'upg', 'how'];
-function show(id) { for (const o of [...MENUS, 'lvlup', 'pause', 'end']) $(o).classList.toggle('hidden', o !== id); const inMenu = !G || MENUS.includes(id); $('hud').classList.toggle('hidden', inMenu); $('muteb').classList.toggle('hidden', inMenu); if (MENUS.includes(id)) menuScr = id; }
+function show(id) { for (const o of [...MENUS, 'lvlup', 'pause', 'end']) $(o).classList.toggle('hidden', o !== id); const inMenu = !G || MENUS.includes(id); $('hud').classList.toggle('hidden', inMenu); $('muteb').classList.toggle('hidden', inMenu); $('pauseb').classList.toggle('hidden', inMenu || id === 'pause' || id === 'end' || !matchMedia('(hover:none)').matches); if (MENUS.includes(id)) menuScr = id; }
 
 // ---------- Input ----------
 const keys = {}; let joy = null;
@@ -1190,6 +1196,15 @@ $('go').onclick = () => { if (!roster.includes(chosen)) return; audioInit(); pla
 $('tomenu').onclick = () => goMenu('title'); $('pmenu').onclick = () => goMenu('title');
 $('bplay').onclick = () => { audioInit(); goMenu('select'); }; $('bupg').onclick = () => goMenu('upg'); $('bhow').onclick = () => goMenu('how');
 $('sback').onclick = $('uback').onclick = $('hback').onclick = () => goMenu('title');
+$('pauseb').onclick = () => { if (state === 'play') { state = 'pause'; show('pause'); } };
+$('breset').onclick = () => $('confirm').classList.remove('hidden');
+$('cno').onclick = () => $('confirm').classList.add('hidden');
+$('cyes').onclick = () => {
+  try { for (const k of ['lro.roster.v1', 'lro.pick', 'lro.meta.v1']) localStorage.removeItem(k); } catch (e) {}
+  meta = { caps: 0, lv: {} }; roster = ['drifter']; chosen = 'drifter'; shirtMat.color.set(ARCH.drifter.c);
+  renderRoster(); renderShop(); $('caps1').textContent = 0; $('confirm').classList.add('hidden'); $('breset').textContent = 'Save erased';
+  setTimeout(() => { $('breset').textContent = 'Reset save'; }, 2500);
+};
 $('bgfx').textContent = 'Graphics: ' + (QUAL === 'high' ? 'High' : 'Low');
 $('bgfx').onclick = () => { try { localStorage.setItem('lro.gfx', QUAL === 'high' ? 'low' : 'high'); } catch (e) {} location.reload(); };
 $('newseed').onclick = () => { seedIn.value = Math.floor(Math.random() * 99999); };
@@ -1604,6 +1619,11 @@ function loop(now) {
   requestAnimationFrame(loop);
 }
 renderRoster(); renderShop(); document.getElementById('caps1').textContent = meta.caps; player.visible = false;
+if (location.hostname.endsWith('github.io')) {
+  const l = document.createElement('link'); l.rel = 'manifest'; l.href = 'manifest.webmanifest'; document.head.appendChild(l);
+  const ai = document.createElement('link'); ai.rel = 'apple-touch-icon'; ai.href = 'icon-192.png'; document.head.appendChild(ai);
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+}
 window.LRO = { get state() { return state; }, CFG, get ents() { return ents; }, get LV() { return LV; }, meta: () => meta, get F() { return F; }, get rescues() { return rescues; }, get bars() { return bars; }, place: () => placeBarricade(), get G() { return G; }, get P() { return P; }, get Z() { return Z; }, get pois() { return pois; }, get truck() { return truck; } };
 buildWorld(+seedIn.value || 1);
 P = { x: 0, z: 6 }; camera.position.set(34, 46, 40); camera.lookAt(0, 0, 6);
