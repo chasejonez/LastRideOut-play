@@ -1527,7 +1527,7 @@ const ray = new THREE.Raycaster(); const faded = new Set();
 function render(dt) {
   if (!G) {
     const a = performance.now() / 1000 * 0.05;
-    if (menuScr === 'select') { if (camera.zoom !== 2.8) { camera.zoom = 2.8; camera.updateProjectionMatrix(); } const b2 = performance.now() / 1000 * 0.25; camera.position.set(P.x + Math.cos(b2) * 40, 34, P.z + Math.sin(b2) * 40); camera.lookAt(P.x - 1.2, 1.1, P.z); player.position.set(P.x, 0, P.z); player.rotation.y = 0.4; PH.armR.rotation.x = -0.3; legL.rotation.x = 0; legR.rotation.x = 0; }
+    if (menuScr === 'select') { if (camera.zoom !== 2.8) { camera.zoom = 2.8; camera.updateProjectionMatrix(); } const b2 = performance.now() / 1000 * 0.25; const sx0 = 0, sz0 = -6; camera.position.set(sx0 + 30 + Math.cos(b2) * 6, 34, sz0 + 30 + Math.sin(b2) * 6); camera.lookAt(sx0 - 2.6, 1.1, sz0 + 2.6); player.position.set(sx0, 0, sz0); player.rotation.y = 0.4; PH.armR.rotation.x = -0.3; legL.rotation.x = 0; legR.rotation.x = 0; }
     else { if (camera.zoom !== 1) { camera.zoom = 1; camera.updateProjectionMatrix(); } camera.position.set(Math.cos(a) * 48, 46, -20 + Math.sin(a) * 48); camera.lookAt(0, 0, -20); }
     applyTOD(0.3); sunFollow(0, -20); draw(); return; }
   if (camera.zoom !== 1) { camera.zoom = 1; camera.updateProjectionMatrix(); }
