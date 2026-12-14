@@ -151,6 +151,7 @@ button.big{min-height:54px;font:600 19px Oswald,sans-serif;letter-spacing:.3px;t
       <button id="breset" class="alt">Reset save</button>
     </div>
     <p class="small" id="loading">Loading three.js…</p>
+    <p class="small">Build 14 Dec · 3 (phone HUD)</p>
   </div>
 </div>
 <div id="select" class="ov menu hidden">
@@ -1618,7 +1619,7 @@ function render(dt) {
     if (ok) hits.add(b);
   }
   for (const b of faded) if (!hits.has(b)) { b.mats.forEach(m => { m.transparent = false; m.opacity = 1; m.depthWrite = true; }); faded.delete(b); }
-  for (const b of hits) if (!faded.has(b)) { b.mats.forEach(m => { m.transparent = true; m.opacity = 0.25; m.depthWrite = false; }); faded.add(b); }
+  for (const b of hits) if (!faded.has(b)) { b.mats.forEach(m => { m.transparent = true; m.opacity = 0.12; m.depthWrite = false; }); faded.add(b); }
   draw();
   // HUD
   $('hpt').textContent = Math.ceil(P.hp) + ' / ' + P.maxhp; $('hpb').firstChild.style.width = (P.hp / P.maxhp * 100) + '%';
