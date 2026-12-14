@@ -76,7 +76,7 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
   <div id="ct">
     <div id="lvname"></div>
     <div id="zone">Edge of town</div>
-    <div id="threat">Threat 0</div>
+    <div id="threat">Threat <b id="thv">0</b><span class="lk"> · locked to furthest point reached</span></div>
     <div id="prog"><i></i></div>
     <div id="warn"></div>
   </div>
@@ -199,6 +199,34 @@ button.big{min-height:54px;font:600 19px Oswald,sans-serif;letter-spacing:.3px;t
 <div id="end" class="ov hidden"><div class="card"><h2 id="endt">You died</h2><p id="ends"></p><div class="stats" id="endstats"></div><p id="unl"></p><div class="btns"><button id="again">Retry same seed</button><button class="alt" id="again2">New run</button><button class="alt" id="tomenu">Main menu</button></div></div></div>
 
 <style>
+@media (max-width:760px), (max-height:520px) {
+  #lt{left:6px;top:6px;width:146px;padding:6px 8px;border-radius:8px}
+  #lt .row{font-size:11px}
+  .bar{height:6px;margin:2px 0 4px}
+  #parts span{font-size:10px;padding:1px 0}
+  #fol div{font-size:10px}
+  #ct{top:6px;width:min(46vw,230px);padding:4px 8px;border-radius:8px}
+  #lvname,.lk,#keys{display:none}
+  #zone{font-size:14px}
+  #threat{font-size:11px}
+  #prog{height:6px;margin:3px 0 1px}
+  #warn{font-size:10.5px;line-height:1.25;min-height:0}
+  #mm{right:6px;top:6px;width:56px;height:131px;border-radius:6px}
+  body #muteb,body #camb,body #pauseb{right:6px;min-height:32px;width:56px;padding:0;font-size:11px;border-radius:8px}
+  body #muteb{top:144px}body #camb{top:182px}body #pauseb{top:220px}
+  body #barb{right:10px;bottom:14px;min-height:46px;padding:0 14px;font-size:14px}
+  body #act{right:10px;bottom:70px}
+  #leads{left:6px;bottom:8px;max-width:calc(100vw - 150px);padding:5px 8px;font-size:11px;border-radius:8px}
+  #leads div:not(:last-child){display:none}
+  #toast{top:auto;bottom:120px;font-size:13px}
+  #finale{top:auto;bottom:110px;font-size:20px}
+  #prompt{bottom:66px;font-size:13px;padding:6px 10px}
+  .card{padding:16px}
+}
+@media (max-width:600px) {
+  #ct{left:160px;right:68px;width:auto;transform:none}
+}
+@media (hover:none) { #keys{display:none} }
 #joy{position:fixed;width:120px;height:120px;border-radius:50%;border:2px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);pointer-events:none;z-index:3;transform:translate(-50%,-50%)}
 #knob{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px 0 0 -24px;border-radius:50%;background:rgba(255,255,255,.35)}
 #act{position:fixed;right:18px;bottom:24px;z-index:4}
@@ -227,8 +255,8 @@ button.big{min-height:54px;font:600 19px Oswald,sans-serif;letter-spacing:.3px;t
 <div id="lvcard"><b id="lvt"></b><span id="lvs"></span></div>
 <div id="joy" class="hidden"><div id="knob"></div></div>
 <button id="act" class="hidden">Start truck</button>
-<button id="camb" class="alt hidden">Camera</button>
-<button id="muteb" class="alt hidden">Sound on</button>
+<button id="camb" class="alt hidden">Cam</button>
+<button id="muteb" class="alt hidden">Sound</button>
 <button id="barb" class="alt hidden">Barricade</button>
 <button id="pauseb" class="alt hidden">Pause</button>
 
@@ -284,7 +312,8 @@ $('loading').textContent = '';
 // ---------- Renderer ----------
 const canvas = $('gl');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+const TOUCH = matchMedia('(hover:none)').matches;
+renderer.setPixelRatio(Math.min(devicePixelRatio, TOUCH ? 1.5 : 2));
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.1;
 const scene = new THREE.Scene();
@@ -318,7 +347,7 @@ function setupPost() {
 }
 setupPost();
 addEventListener('resize', () => { resize(); if (composer) { composer.setSize(innerWidth, innerHeight); if (gtao) gtao.setSize(innerWidth, innerHeight); } });
-resize();
+resize(); if (composer) { composer.setSize(innerWidth, innerHeight); if (gtao) gtao.setSize(innerWidth, innerHeight); }
 try { const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = 0.35; } catch (e) {}
 function draw() { if (composer) composer.render(); else renderer.render(scene, camera); }
 const hemi = new THREE.HemisphereLight('#e6eef5', '#5b5144', 1.2); scene.add(hemi);
@@ -1190,7 +1219,7 @@ addEventListener('pointermove', e => { if (!joy || e.pointerId !== joy.id) retur
 const endJoy = e => { if (joy && e.pointerId === joy.id) { joy = null; $('joy').classList.add('hidden'); $('knob').style.transform = ''; } };
 addEventListener('pointerup', endJoy); addEventListener('pointercancel', endJoy);
 $('act').onclick = tryTruck; $('camb').onclick = () => { camMode = 1 - camMode; };
-function toggleMute() { muted = !muted; $('muteb').textContent = muted ? 'Sound off' : 'Sound on'; }
+function toggleMute() { muted = !muted; $('muteb').textContent = muted ? 'Muted' : 'Sound'; }
 $('muteb').onclick = toggleMute; $('barb').onclick = () => placeBarricade();
 $('go').onclick = () => { if (!roster.includes(chosen)) return; audioInit(); player.visible = true; newGame(parseInt(seedIn.value, 10) || 1); };
 $('tomenu').onclick = () => goMenu('title'); $('pmenu').onclick = () => goMenu('title');
@@ -1596,11 +1625,11 @@ function render(dt) {
   $('lvl').textContent = P.lvl; $('xpb').firstChild.style.width = (P.xp / CFG.xpNeed(P.lvl) * 100) + '%';
   $('kills').textContent = G.kills; $('time').textContent = fmt(G.t);
   const here = zoneOf(progOf(P.z)); $('zone').textContent = CFG.zones[here].name;
-  $('threat').textContent = `Threat ${G.threat.toFixed(1)} · locked to furthest point reached`;
+  $('thv').textContent = G.threat.toFixed(1);
   $('prog').firstChild.style.width = (G.maxProg * 100) + '%';
   let mk = $('prog').querySelector('b'); if (!mk) { mk = document.createElement('b'); $('prog').appendChild(mk); } mk.style.left = `calc(${progOf(P.z) * 100}% - 1px)`;
   const nz = Math.min(4, G.maxZone + 1);
-  const tl = CFG.zones[nz].lvl + LV * 12; $('warn').textContent = nz > G.maxZone && P.lvl < tl && G.maxZone < 4 ? `Next: ${CFG.zones[nz].name}, target level ${tl}+ (you're ${P.lvl})` : '';
+  const tl = CFG.zones[nz].lvl + LV * 12; $('warn').textContent = nz > G.maxZone && P.lvl < tl && G.maxZone < 4 ? `${CFG.zones[nz].name}: level ${tl}+ advised (you're ${P.lvl})` : '';
   const near = nearTruck(); const pr = $('prompt');
   if (near && !G.finale) { pr.textContent = G.parts.size >= G.need ? 'Press E to start the truck' : `Truck needs ${G.need} of 3 parts (have ${G.parts.size})`; pr.classList.remove('hidden'); }
   else if (near && G.ready) { pr.textContent = 'Get in!'; pr.classList.remove('hidden'); } else pr.classList.add('hidden');
