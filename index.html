@@ -21,71 +21,80 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
 <canvas id="gl"></canvas>
 
 <style>
-#hud{position:fixed;inset:0;pointer-events:none;font-family:Oswald,system-ui,sans-serif;letter-spacing:.2px}
-#vig{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 55%,transparent 55%,rgba(20,10,5,.45) 100%)}
-#lt{position:absolute;left:10px;top:10px;width:min(230px,44vw);background:var(--panel);border-radius:10px;padding:8px 10px}
-.bar{height:9px;border-radius:5px;background:rgba(255,255,255,.12);overflow:hidden;margin:3px 0 6px}
-.bar i{display:block;height:100%;width:0}
-#hpb i{background:var(--red)}#xpb i{background:var(--blue)}
-.row{display:flex;justify-content:space-between;gap:6px;font-size:12px;color:var(--dim)}
-.row b{color:var(--ink);font-weight:600}
-#parts{display:flex;gap:4px;margin-top:4px}
-#parts span{flex:1;text-align:center;font-size:11px;padding:2px 0;border-radius:4px;background:rgba(255,255,255,.08);color:var(--dim)}
-#parts span.got{background:var(--amber);color:#211a0c;font-weight:700}
-#ct{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:var(--panel);border-radius:10px;padding:6px 12px;text-align:center;width:min(300px,40vw)}
-#zone{font-weight:700;font-size:18px;text-transform:none}
-#threat{font-size:12px;color:var(--dim)}
-#prog{position:relative;height:8px;border-radius:4px;background:rgba(255,255,255,.12);margin:5px 0 2px}
-#prog i{position:absolute;left:0;top:0;bottom:0;background:var(--amber);border-radius:4px}
-#prog b{position:absolute;top:-3px;width:3px;height:14px;background:#fff;border-radius:2px}
-#warn{font-size:12px;color:#ff8a78;min-height:16px}
-#mm{position:absolute;right:10px;top:10px;border-radius:8px;background:var(--panel)}
-#toast{position:absolute;left:50%;top:92px;transform:translateX(-50%);text-align:center;font-weight:600;font-size:15px;text-shadow:0 2px 6px #000;width:90vw}
+#hud{position:fixed;inset:0;pointer-events:none;font-family:Oswald,system-ui,sans-serif}
+#vig{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 55%,transparent 60%,rgba(20,10,5,.4) 100%)}
+.ic{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.chip{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 7px;border-radius:11px;background:rgba(10,8,6,.62);color:var(--ink);font:500 12px Oswald,sans-serif;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)}
+#tl{position:absolute;left:8px;top:8px;width:170px;display:grid;gap:5px}
+.hp{display:flex;align-items:center;gap:5px;color:#ff6a5a}
+.bar{position:relative;flex:1;height:14px;border-radius:7px;background:rgba(10,8,6,.62);overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.bar i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:7px}
+#hpb i{background:linear-gradient(#ea6f5a,#b83226)}
+#hpb span{position:absolute;inset:0;font:600 11px/14px Oswald,sans-serif;color:#fff;text-align:center;text-shadow:0 1px 2px #000}
+.xp{display:flex;align-items:center;gap:5px}
+.lv{flex:none;width:20px;height:20px;border-radius:50%;background:var(--blue);color:#0c1a26;font:700 12px/20px Oswald,sans-serif;text-align:center}
+.bar.thin{height:6px}
+#xpb i{background:var(--blue)}
+.chips{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+#parts{display:inline-flex;gap:3px;align-items:center}
+#parts span{display:inline-grid;place-items:center;width:24px;height:22px;border-radius:11px;background:rgba(10,8,6,.62);color:rgba(255,255,255,.32)}
+#parts span.got{background:var(--amber);color:#1d160a}
+.need{font:500 11px Oswald,sans-serif;color:var(--dim);margin:0 2px}
+.noise .bar{width:30px;flex:none;height:5px}
+#noiseb i{background:#e0a830}
+#fol{display:grid;gap:3px}
+.fp{display:flex;align-items:center;gap:5px;height:20px;padding:0 7px 0 3px;border-radius:10px;background:rgba(10,8,6,.62);font:500 11px Oswald,sans-serif;color:var(--ink);width:max-content}
+.fp u{width:14px;height:14px;border-radius:50%;flex:none}
+.fp .bar{width:44px;flex:none;height:4px}
+.fp .bar i{background:#8fe07a}
+.fp.down{color:#ff8a78}.fp.down .bar i{background:#ff5a4a}
+#ct{position:absolute;left:50%;top:8px;transform:translateX(-50%);text-align:center;max-width:46vw}
+.zrow{max-width:100%;gap:8px;height:26px;border-radius:13px;padding:0 10px}
+#zone{font:600 14px Oswald,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.thr{display:inline-flex;align-items:center;gap:3px;color:#ff8a5a;font:600 13px Oswald,sans-serif}
+#prog{position:relative;height:4px;border-radius:2px;background:rgba(10,8,6,.6);margin:5px auto 0;width:140px;max-width:100%}
+#prog i{position:absolute;left:0;top:0;bottom:0;background:var(--amber);border-radius:2px}
+#prog b{position:absolute;top:-3px;width:3px;height:10px;background:#fff;border-radius:2px}
+#warn{display:inline-block;margin-top:5px;font:500 11px/1.3 Oswald,sans-serif;color:#ffd0c4;background:rgba(140,36,24,.72);border-radius:9px;padding:2px 8px}
+#warn:empty{display:none}
+#lvname{font:500 10px Oswald,sans-serif;color:var(--dim);margin-top:4px;text-shadow:0 1px 2px #000}
+#mm{position:absolute;right:8px;top:8px;width:64px;height:149px;border-radius:8px;background:rgba(10,8,6,.62);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+#toast{position:absolute;left:50%;top:118px;transform:translateX(-50%);text-align:center;font-weight:600;font-size:15px;text-shadow:0 2px 6px #000;width:90vw}
 #toast div{animation:fade 2.8s forwards}
 @keyframes fade{0%{opacity:0;transform:translateY(6px)}10%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0}}
-#prompt{position:absolute;left:50%;bottom:110px;transform:translateX(-50%);background:var(--panel);padding:8px 14px;border-radius:8px;font-weight:600;color:var(--amber)}
-#finale{position:absolute;left:50%;top:150px;transform:translateX(-50%);font-size:26px;font-weight:800;color:var(--amber);text-shadow:0 3px 10px #000}
-#hurt{position:absolute;inset:0;box-shadow:inset 0 0 120px 40px rgba(200,30,20,.0);transition:box-shadow .15s}
-#fol{margin-top:6px;display:grid;gap:3px}
-#fol div{font-size:12px;color:var(--dim);display:flex;justify-content:space-between;gap:6px}
-#fol div b{color:var(--ink)}#fol div.down b{color:#ff8a78}
-#noiseb i{background:#c9a24a}
-#leads{position:absolute;left:10px;bottom:44px;max-width:min(320px,60vw);background:var(--panel);border-radius:8px;padding:6px 10px;font-size:12px;color:var(--dim)}
+#prompt{position:absolute;left:50%;bottom:96px;transform:translateX(-50%);background:rgba(10,8,6,.7);padding:7px 14px;border-radius:16px;font-weight:600;color:var(--amber)}
+#finale{position:absolute;left:50%;top:120px;transform:translateX(-50%);font-size:26px;font-weight:800;color:var(--amber);text-shadow:0 3px 10px #000}
+#hurt{position:absolute;inset:0;box-shadow:inset 0 0 120px 40px rgba(200,30,20,0);transition:box-shadow .15s}
+#leads{position:absolute;left:8px;bottom:8px;max-width:min(380px,calc(100vw - 100px));height:26px;border-radius:13px;padding:0 10px;font-weight:400;white-space:nowrap;overflow:hidden}
+#leads .t{overflow:hidden;text-overflow:ellipsis}
 #leads b{color:var(--amber);font-weight:600}
 #leads:empty{display:none}
-#lvname{font-size:11px;color:var(--dim);letter-spacing:.5px}
-#harrow{position:absolute;width:0;height:0;border-left:14px solid transparent;border-right:14px solid transparent;border-bottom:26px solid #ff5a3c;filter:drop-shadow(0 2px 4px #000);transform-origin:50% 60%}
-#harrow span{position:absolute;left:-30px;top:28px;width:60px;text-align:center;font:700 12px Oswald,sans-serif;color:#ff8a6a;text-shadow:0 1px 3px #000}
-#keys{position:absolute;left:10px;bottom:10px;font-size:12px;color:var(--dim);background:var(--panel);padding:5px 9px;border-radius:8px}
+#keys{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);font:400 11px Oswald,sans-serif;color:var(--dim);text-shadow:0 1px 2px #000;animation:keysfade 1s 25s forwards}
+@keyframes keysfade{to{opacity:0}}
 </style>
 <div id="hud" class="hidden">
   <div id="vig"></div>
   <div id="hurt"></div>
-  <div id="lt">
-    <div class="row"><span>Health</span><b id="hpt">100</b></div>
-    <div class="bar" id="hpb"><i></i></div>
-    <div class="row"><span>Level <b id="lvl">1</b></span><span><b id="kills">0</b> kills · <b id="time">0:00</b></span></div>
-    <div class="bar" id="xpb"><i></i></div>
-    <div class="row"><span>Truck parts (need <b id="needN">2</b>)</span></div>
-    <div id="parts"><span data-p="fuel">Fuel</span><span data-p="battery">Battery</span><span data-p="keys">Keys</span></div>
-    <div class="row" style="margin-top:6px"><span>Scrap <b id="scrap">0</b></span><span>Noise</span></div>
-    <div class="bar" id="noiseb"><i></i></div>
+  <div id="tl">
+    <div class="hp"><svg class="ic" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg><div class="bar" id="hpb"><i></i><span id="hpt">100</span></div></div>
+    <div class="xp"><span class="lv" id="lvl">1</span><div class="bar thin" id="xpb"><i></i></div></div>
+    <div class="chips"><span id="parts"><span data-p="fuel" title="Fuel"><svg class="ic" viewBox="0 0 24 24"><path d="M6 4h8l4 4v12H6z"/><path d="M9 4V2h4"/><path d="M9 13h6"/></svg></span><span data-p="battery" title="Battery"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="7" width="16" height="10" rx="2"/><path d="M21 11v2"/><path d="M8 10v4M6 12h4M13 12h3"/></svg></span><span data-p="keys" title="Keys"><svg class="ic" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l8-8M16 7l2 2M14 9l2 2"/></svg></span></span><span class="need">need <b id="needN">2</b></span><span class="chip" title="Scrap"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg><b id="scrap">0</b></span></div>
+    <div class="chips"><span class="chip" title="Kills"><svg class="ic" viewBox="0 0 24 24"><path d="M6 15v3h12v-3a7 7 0 1 0-12 0z"/><circle cx="9" cy="11" r="1.4"/><circle cx="15" cy="11" r="1.4"/><path d="M10 18v2M14 18v2"/></svg><b id="kills">0</b></span><span class="chip" title="Time"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><b id="time">0:00</b></span><span class="chip noise" title="Noise"><svg class="ic" viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6L8 10z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg><span class="bar" id="noiseb"><i></i></span></span></div>
     <div id="fol"></div>
   </div>
-  <div id="leads"></div>
   <div id="ct">
-    <div id="lvname"></div>
-    <div id="zone">Edge of town</div>
-    <div id="threat">Threat <b id="thv">0</b><span class="lk"> · locked to furthest point reached</span></div>
+    <div class="chip zrow"><span id="zone">Edge of town</span><span class="thr" title="Threat"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></svg><b id="thv">0</b></span></div>
     <div id="prog"><i></i></div>
     <div id="warn"></div>
+    <div id="lvname"></div>
   </div>
   <canvas id="mm" width="84" height="196"></canvas>
+  <div id="leads" class="chip"></div>
   <div id="toast"></div>
   <div id="finale" class="hidden"></div>
   <div id="harrow" class="hidden"><span>HORDE</span></div>
   <div id="prompt" class="hidden"></div>
-  <div id="keys">WASD move · B barricade · E truck · C camera · M sound · P pause</div>
+  <div id="keys">WASD move · B barricade · E vehicle · C camera · M sound · P pause</div>
 </div>
 
 <style>
@@ -151,7 +160,7 @@ button.big{min-height:54px;font:600 19px Oswald,sans-serif;letter-spacing:.3px;t
       <button id="breset" class="alt">Reset save</button>
     </div>
     <p class="small" id="loading">Loading three.js…</p>
-    <p class="small">Build 14 Dec · 4 (phone HUD)</p>
+    <p class="small">Build 14 Dec · 5 (new HUD)</p>
   </div>
 </div>
 <div id="select" class="ov menu hidden">
@@ -201,40 +210,25 @@ button.big{min-height:54px;font:600 19px Oswald,sans-serif;letter-spacing:.3px;t
 
 <style>
 @media (max-width:760px), (max-height:520px) {
-  #lt{left:6px;top:6px;width:146px;padding:6px 8px;border-radius:8px}
-  #lt .row{font-size:11px}
-  .bar{height:6px;margin:2px 0 4px}
-  #parts span{font-size:10px;padding:1px 0}
-  #fol div{font-size:10px}
-  #ct{top:6px;width:min(46vw,230px);padding:4px 8px;border-radius:8px}
-  #lvname,.lk,#keys{display:none}
-  #zone{font-size:14px}
-  #threat{font-size:11px}
-  #prog{height:6px;margin:3px 0 1px}
-  #warn{font-size:10.5px;line-height:1.25;min-height:0}
-  #mm{right:6px;top:6px;width:56px;height:131px;border-radius:6px}
-  body #muteb,body #camb,body #pauseb{right:6px;min-height:32px;width:56px;padding:0;font-size:11px;border-radius:8px}
-  body #muteb{top:144px}body #camb{top:182px}body #pauseb{top:220px}
-  body #barb{right:10px;bottom:14px;min-height:46px;padding:0 14px;font-size:14px}
-  body #act{right:10px;bottom:70px}
-  #leads{left:6px;bottom:8px;max-width:calc(100vw - 150px);padding:5px 8px;font-size:11px;border-radius:8px}
-  #leads div:not(:last-child){display:none}
-  #toast{top:auto;bottom:120px;font-size:13px}
-  #finale{top:auto;bottom:110px;font-size:20px}
-  #prompt{bottom:66px;font-size:13px;padding:6px 10px}
+  #lvname{display:none}
+  #toast{top:auto;bottom:86px;font-size:13px}
+  #finale{top:auto;bottom:126px;font-size:20px}
+  #prompt{bottom:84px;font-size:13px;padding:6px 12px}
   .card{padding:16px}
 }
-@media (max-width:600px) {
-  #ct{left:160px;right:68px;width:auto;transform:none}
-}
+@media (max-width:520px) { #ct{left:184px;right:80px;transform:none;max-width:none} #tl{width:166px} #zone{font-size:13px} .chips{gap:3px} .chip{padding:0 6px} }
 @media (hover:none) { #keys{display:none} }
 #joy{position:fixed;width:120px;height:120px;border-radius:50%;border:2px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);pointer-events:none;z-index:3;transform:translate(-50%,-50%)}
 #knob{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px 0 0 -24px;border-radius:50%;background:rgba(255,255,255,.35)}
 #act{position:fixed;right:18px;bottom:24px;z-index:4}
-#camb{position:fixed;right:10px;top:256px;z-index:4;min-height:36px;padding:0 10px;font-size:12px}
-#muteb{position:fixed;right:10px;top:214px;z-index:4;min-height:36px;padding:0 10px;font-size:12px}
-#barb{position:fixed;right:18px;bottom:84px;z-index:4}
-#pauseb{position:fixed;right:10px;top:298px;z-index:4;min-height:36px;padding:0 10px;font-size:12px}
+.ib{position:fixed;z-index:4;right:8px;width:38px;height:38px;min-height:0;padding:0;border-radius:50%;background:rgba(10,8,6,.62);color:var(--ink);display:grid;place-items:center;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+.ib .ic{width:18px;height:18px}
+#muteb{top:166px}#camb{top:210px}#pauseb{top:254px}
+#barb{position:fixed;z-index:4;right:12px;bottom:12px;width:60px;height:60px;min-height:0;padding:0;border-radius:50%;background:rgba(242,179,61,.92);color:#1d160a;display:grid;place-items:center;box-shadow:0 4px 14px rgba(0,0,0,.4)}
+#barb .ic{width:26px;height:26px}
+#barb.poor{background:rgba(10,8,6,.62);color:var(--dim)}
+#barb em{position:absolute;right:-2px;top:-2px;min-width:18px;height:18px;border-radius:9px;background:#1d160a;color:var(--amber);font:600 11px/18px Oswald,sans-serif;font-style:normal;text-align:center;padding:0 4px}
+#act{bottom:82px}
 #confirm{z-index:8}
 @media (hover:hover){#camb,#barb,#pauseb{display:none}}
 </style>
@@ -256,10 +250,10 @@ button.big{min-height:54px;font:600 19px Oswald,sans-serif;letter-spacing:.3px;t
 <div id="lvcard"><b id="lvt"></b><span id="lvs"></span></div>
 <div id="joy" class="hidden"><div id="knob"></div></div>
 <button id="act" class="hidden">Start truck</button>
-<button id="camb" class="alt hidden">Cam</button>
-<button id="muteb" class="alt hidden">Sound</button>
-<button id="barb" class="alt hidden">Barricade</button>
-<button id="pauseb" class="alt hidden">Pause</button>
+<button id="camb" class="ib hidden" aria-label="Rotate camera"><svg class="ic" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v4h-4"/></svg></button>
+<button id="muteb" class="ib hidden" aria-label="Sound"><svg class="ic" viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6L8 10z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg></button>
+<button id="barb" class="hidden" aria-label="Build barricade"><svg class="ic" viewBox="0 0 24 24"><path d="M3 8h18M3 15h18"/><path d="M6 5v15M18 5v15"/><path d="M4 8l5 7M15 8l5 7"/></svg><em>4</em></button>
+<button id="pauseb" class="ib hidden" aria-label="Pause"><svg class="ic" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script type="module">
@@ -907,12 +901,12 @@ function furnish(o, fl) {
 
 // ---------- Minimap ----------
 const mm = $('mm'), mctx = mm.getContext('2d');
-const MMS = 84 / (CFG.halfW * 2 + 4), mmx = x => (x + CFG.halfW + 2) * MMS, mmz = z => (20 - z) * (196 / (CFG.exitDist + 40));
+const MMS = 84 / (CFG.halfW * 2 + 4), mmx = x => (x + CFG.halfW + 2) * MMS, mmz = z => (z + CFG.exitDist + 20) * (196 / (CFG.exitDist + 40));
 function drawMinimapBase(lots) {
   mmBase = document.createElement('canvas'); mmBase.width = 84; mmBase.height = 196; const c = mmBase.getContext('2d');
   const zc = ['#4d6340', '#4b6140', '#5a5954', '#6a6b40', '#66663c'], b = [20, ...ZONE_FROM.slice(1).map(p => -p * CFG.exitDist), -CFG.exitDist - 20];
   for (let i = 0; i < 5; i++) { c.fillStyle = zc[i]; c.fillRect(0, mmz(b[i]), 84, mmz(b[i + 1]) - mmz(b[i])); }
-  c.fillStyle = 'rgba(0,0,0,.35)'; for (const r of rects) c.fillRect(mmx(r.x0), mmz(r.z1), (r.x1 - r.x0) * MMS, (r.z1 - r.z0) * (196 / (CFG.exitDist + 40)));
+  c.fillStyle = 'rgba(0,0,0,.35)'; for (const r of rects) c.fillRect(mmx(r.x0), mmz(r.z0), (r.x1 - r.x0) * MMS, (r.z1 - r.z0) * (196 / (CFG.exitDist + 40)));
   c.fillStyle = '#2d2e30'; c.fillRect(mmx(-6), 0, 12 * MMS, 196);
 }
 function drawMinimap() {
@@ -923,7 +917,7 @@ function drawMinimap() {
   for (const r of rescues) if (r.seen && !r.done) { mctx.fillStyle = '#6fb8ff'; mctx.fillRect(mmx(r.x) - 2.5, mmz(r.z) - 2.5, 5, 5); }
   mctx.fillStyle = '#8fe07a'; for (const f of F) if (!f.dead) mctx.fillRect(mmx(f.x) - 1.5, mmz(f.z) - 1.5, 3, 3);
   mctx.fillStyle = '#ff5a3c'; mctx.fillRect(mmx(truck.userData.x) - 3, mmz(truck.userData.z) - 3, 6, 6);
-  mctx.fillStyle = '#fff'; mctx.beginPath(); mctx.arc(mmx(P.x), mmz(P.z), 2.6, 0, 7); mctx.fill();
+  mctx.fillStyle = '#fff'; mctx.beginPath(); mctx.arc(mmx(P.x), mmz(P.z), 2.6, 0, 7); mctx.fill(); mctx.strokeStyle = '#fff'; mctx.lineWidth = 1.5; mctx.beginPath(); mctx.moveTo(mmx(P.x), mmz(P.z)); mctx.lineTo(mmx(P.x) + Math.sin(P.face) * 6, mmz(P.z) + Math.cos(P.face) * 6); mctx.stroke();
 }
 
 // ---------- Characters ----------
@@ -1173,7 +1167,7 @@ function loadLevel(lv) {
   if (holders.length) { const h = pick(holders); G.leads.push({ part: h.part, poi: h, exact: false, text: `Radio: someone left the ${h.part} out in ${CFG.zones[h.zone].name}.` }); }
   renderLeads();
   document.querySelectorAll('#parts span').forEach(s2 => s2.classList.remove('got'));
-  $('finale').classList.add('hidden'); $('lvname').textContent = `${LEVELS[lv].name} · level ${lv + 1} of ${LEVELS.length}`;
+  $('finale').classList.add('hidden'); $('lvname').textContent = `${LEVELS[lv].name} · level ${lv + 1}/${LEVELS.length}`;
   toast(`Head north. ${LEVELS[lv].goal}`);
 }
 function proceedOrWin() {
@@ -1199,7 +1193,7 @@ function drive(dt) {
     $('fade').style.opacity = 0; state = 'play';
   }
 }
-function renderLeads() { const b = $('leads'); b.innerHTML = ''; for (const l of G.leads) { if (G.parts.has(l.part)) continue; const d = document.createElement('div'); const k = document.createElement('b'); k.textContent = l.part.toUpperCase() + ': '; d.append(k, document.createTextNode(l.text)); b.appendChild(d); } }
+function renderLeads() { const b = $('leads'); b.innerHTML = ''; const open = G.leads.filter(l => !G.parts.has(l.part)); const l = open[open.length - 1]; if (!l) return; b.innerHTML = ICO.radio; const t = document.createElement('span'); t.className = 't'; const k = document.createElement('b'); k.textContent = l.part.charAt(0).toUpperCase() + l.part.slice(1) + ': '; t.append(k, document.createTextNode(l.text.replace(/^Radio: /, ''))); b.appendChild(t); }
 const MENUS = ['title', 'select', 'upg', 'how'];
 function show(id) { for (const o of [...MENUS, 'lvlup', 'pause', 'end']) $(o).classList.toggle('hidden', o !== id); const inMenu = !G || MENUS.includes(id); $('hud').classList.toggle('hidden', inMenu); $('muteb').classList.toggle('hidden', inMenu); $('pauseb').classList.toggle('hidden', inMenu || id === 'pause' || id === 'end' || !matchMedia('(hover:none)').matches); if (MENUS.includes(id)) menuScr = id; }
 
@@ -1220,7 +1214,8 @@ addEventListener('pointermove', e => { if (!joy || e.pointerId !== joy.id) retur
 const endJoy = e => { if (joy && e.pointerId === joy.id) { joy = null; $('joy').classList.add('hidden'); $('knob').style.transform = ''; } };
 addEventListener('pointerup', endJoy); addEventListener('pointercancel', endJoy);
 $('act').onclick = tryTruck; $('camb').onclick = () => { camMode = 1 - camMode; };
-function toggleMute() { muted = !muted; $('muteb').textContent = muted ? 'Muted' : 'Sound'; }
+const ICO = { noise: '<svg class="ic" viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6L8 10z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>', mute: '<svg class="ic" viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6L8 10z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>', radio: '<svg class="ic" viewBox="0 0 24 24"><rect x="3" y="9" width="18" height="11" rx="2"/><path d="M7 9l10-5"/><circle cx="15" cy="14.5" r="2.5"/><path d="M6 13h4M6 16h4"/></svg>' };
+function toggleMute() { muted = !muted; $('muteb').innerHTML = muted ? ICO.mute : ICO.noise; }
 $('muteb').onclick = toggleMute; $('barb').onclick = () => placeBarricade();
 $('go').onclick = () => { if (!roster.includes(chosen)) return; audioInit(); player.visible = true; newGame(parseInt(seedIn.value, 10) || 1); };
 $('tomenu').onclick = () => goMenu('title'); $('pmenu').onclick = () => goMenu('title');
@@ -1622,7 +1617,7 @@ function render(dt) {
   for (const b of hits) if (!faded.has(b)) { b.mats.forEach(m => { m.transparent = true; m.opacity = 0.12; m.depthWrite = false; }); faded.add(b); }
   draw();
   // HUD
-  $('hpt').textContent = Math.ceil(P.hp) + ' / ' + P.maxhp; $('hpb').firstChild.style.width = (P.hp / P.maxhp * 100) + '%';
+  $('hpt').textContent = Math.ceil(P.hp); $('hpb').firstChild.style.width = (P.hp / P.maxhp * 100) + '%';
   $('lvl').textContent = P.lvl; $('xpb').firstChild.style.width = (P.xp / CFG.xpNeed(P.lvl) * 100) + '%';
   $('kills').textContent = G.kills; $('time').textContent = fmt(G.t);
   const here = zoneOf(progOf(P.z)); $('zone').textContent = CFG.zones[here].name;
@@ -1630,15 +1625,15 @@ function render(dt) {
   $('prog').firstChild.style.width = (G.maxProg * 100) + '%';
   let mk = $('prog').querySelector('b'); if (!mk) { mk = document.createElement('b'); $('prog').appendChild(mk); } mk.style.left = `calc(${progOf(P.z) * 100}% - 1px)`;
   const nz = Math.min(4, G.maxZone + 1);
-  const tl = CFG.zones[nz].lvl + LV * 12; $('warn').textContent = nz > G.maxZone && P.lvl < tl && G.maxZone < 4 ? `${CFG.zones[nz].name}: level ${tl}+ advised (you're ${P.lvl})` : '';
+  const tl = CFG.zones[nz].lvl + LV * 12; $('warn').textContent = nz > G.maxZone && P.lvl < tl && G.maxZone < 4 ? `${CFG.zones[nz].name} ahead: level ${tl}+` : '';
   const near = nearTruck(); const pr = $('prompt');
   if (near && !G.finale) { pr.textContent = G.parts.size >= G.need ? 'Press E to start the truck' : `Truck needs ${G.need} of 3 parts (have ${G.parts.size})`; pr.classList.remove('hidden'); }
   else if (near && G.ready) { pr.textContent = 'Get in!'; pr.classList.remove('hidden'); } else pr.classList.add('hidden');
   $('act').classList.toggle('hidden', !(near && !G.finale && G.parts.size >= G.need) || matchMedia('(hover:hover)').matches);
-  $('scrap').textContent = G.scrap; $('noiseb').firstChild.style.width = Math.min(100, G.noise * 9) + '%';
+  $('scrap').textContent = G.scrap; $('barb').classList.toggle('poor', G.scrap < CFG.barCost); $('noiseb').firstChild.style.width = Math.min(100, G.noise * 9) + '%';
   G.mmT -= dt; if (G.mmT <= 0) { G.mmT = 0.2; drawMinimap();
     const fb = $('fol'); fb.innerHTML = '';
-    for (const f of F) { if (f.dead) continue; const d = document.createElement('div'); if (f.down) d.className = 'down'; const n = document.createElement('b'); n.textContent = `${f.name} (${ARCH[f.arch].n})`; const s2 = document.createElement('span'); s2.textContent = f.down ? `DOWN ${Math.ceil(f.downT)}s` : `${Math.ceil(f.hp)} hp`; d.append(n, s2); fb.appendChild(d); } }
+    for (const f of F) { if (f.dead) continue; const d = document.createElement('div'); d.className = 'fp' + (f.down ? ' down' : ''); const u = document.createElement('u'); u.style.background = ARCH[f.arch].c; const n = document.createElement('span'); n.textContent = f.down ? `${f.name} down ${Math.ceil(f.downT)}s` : f.name; const br = document.createElement('span'); br.className = 'bar'; const bi = document.createElement('i'); bi.style.width = (f.down ? f.revive / 2.5 : f.hp / f.max) * 100 + '%'; br.appendChild(bi); d.append(u, n, br); fb.appendChild(d); } }
 }
 
 let last = performance.now();
