@@ -160,7 +160,7 @@ button.big{min-height:54px;font:600 19px Oswald,sans-serif;letter-spacing:.3px;t
       <button id="breset" class="alt">Reset save</button>
     </div>
     <p class="small" id="loading">Loading three.js…</p>
-    <p class="small">Build 14 Dec · 5 (new HUD)</p>
+    <p class="small">Build 14 Dec · 6 (PC buttons)</p>
   </div>
 </div>
 <div id="select" class="ov menu hidden">
@@ -221,7 +221,7 @@ button.big{min-height:54px;font:600 19px Oswald,sans-serif;letter-spacing:.3px;t
 #joy{position:fixed;width:120px;height:120px;border-radius:50%;border:2px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);pointer-events:none;z-index:3;transform:translate(-50%,-50%)}
 #knob{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px 0 0 -24px;border-radius:50%;background:rgba(255,255,255,.35)}
 #act{position:fixed;right:18px;bottom:24px;z-index:4}
-.ib{position:fixed;z-index:4;right:8px;width:38px;height:38px;min-height:0;padding:0;border-radius:50%;background:rgba(10,8,6,.62);color:var(--ink);display:grid;place-items:center;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+.ib{position:fixed;z-index:4;overflow:visible;right:8px;width:38px;height:38px;min-height:0;padding:0;border-radius:50%;background:rgba(10,8,6,.62);color:var(--ink);display:grid;place-items:center;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
 .ib .ic{width:18px;height:18px}
 #muteb{top:166px}#camb{top:210px}#pauseb{top:254px}
 #barb{position:fixed;z-index:4;right:12px;bottom:12px;width:60px;height:60px;min-height:0;padding:0;border-radius:50%;background:rgba(242,179,61,.92);color:#1d160a;display:grid;place-items:center;box-shadow:0 4px 14px rgba(0,0,0,.4)}
@@ -230,7 +230,9 @@ button.big{min-height:54px;font:600 19px Oswald,sans-serif;letter-spacing:.3px;t
 #barb em{position:absolute;right:-2px;top:-2px;min-width:18px;height:18px;border-radius:9px;background:#1d160a;color:var(--amber);font:600 11px/18px Oswald,sans-serif;font-style:normal;text-align:center;padding:0 4px}
 #act{bottom:82px}
 #confirm{z-index:8}
-@media (hover:hover){#camb,#barb,#pauseb{display:none}}
+.ib kbd,#barb kbd,#act kbd{display:none;position:absolute;left:-3px;bottom:-3px;min-width:15px;height:15px;border-radius:4px;background:#f4efe4;color:#1d160a;font:700 10px/15px Oswald,sans-serif;text-align:center}
+@media (hover:hover){.ib kbd,#barb kbd,#act kbd{display:block}}
+#act{position:fixed}
 </style>
 <style>
 #fade{position:fixed;inset:0;background:#0d0b09;opacity:0;pointer-events:none;transition:opacity .8s;z-index:6}
@@ -249,11 +251,11 @@ button.big{min-height:54px;font:600 19px Oswald,sans-serif;letter-spacing:.3px;t
 <div id="fade"></div>
 <div id="lvcard"><b id="lvt"></b><span id="lvs"></span></div>
 <div id="joy" class="hidden"><div id="knob"></div></div>
-<button id="act" class="hidden">Start truck</button>
-<button id="camb" class="ib hidden" aria-label="Rotate camera"><svg class="ic" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v4h-4"/></svg></button>
-<button id="muteb" class="ib hidden" aria-label="Sound"><svg class="ic" viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6L8 10z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg></button>
-<button id="barb" class="hidden" aria-label="Build barricade"><svg class="ic" viewBox="0 0 24 24"><path d="M3 8h18M3 15h18"/><path d="M6 5v15M18 5v15"/><path d="M4 8l5 7M15 8l5 7"/></svg><em>4</em></button>
-<button id="pauseb" class="ib hidden" aria-label="Pause"><svg class="ic" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+<button id="act" class="hidden">Start the engine<kbd>E</kbd></button>
+<button id="camb" class="ib hidden" aria-label="Rotate camera"><svg class="ic" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v4h-4"/></svg><kbd>C</kbd></button>
+<button id="muteb" class="ib hidden" aria-label="Sound"><svg class="ic" viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6L8 10z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg><kbd>M</kbd></button>
+<button id="barb" class="hidden" aria-label="Build barricade"><svg class="ic" viewBox="0 0 24 24"><path d="M3 8h18M3 15h18"/><path d="M6 5v15M18 5v15"/><path d="M4 8l5 7M15 8l5 7"/></svg><em>4</em><kbd>B</kbd></button>
+<button id="pauseb" class="ib hidden" aria-label="Pause"><svg class="ic" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg><kbd>P</kbd></button>
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script type="module">
@@ -1195,7 +1197,7 @@ function drive(dt) {
 }
 function renderLeads() { const b = $('leads'); b.innerHTML = ''; const open = G.leads.filter(l => !G.parts.has(l.part)); const l = open[open.length - 1]; if (!l) return; b.innerHTML = ICO.radio; const t = document.createElement('span'); t.className = 't'; const k = document.createElement('b'); k.textContent = l.part.charAt(0).toUpperCase() + l.part.slice(1) + ': '; t.append(k, document.createTextNode(l.text.replace(/^Radio: /, ''))); b.appendChild(t); }
 const MENUS = ['title', 'select', 'upg', 'how'];
-function show(id) { for (const o of [...MENUS, 'lvlup', 'pause', 'end']) $(o).classList.toggle('hidden', o !== id); const inMenu = !G || MENUS.includes(id); $('hud').classList.toggle('hidden', inMenu); $('muteb').classList.toggle('hidden', inMenu); $('pauseb').classList.toggle('hidden', inMenu || id === 'pause' || id === 'end' || !matchMedia('(hover:none)').matches); if (MENUS.includes(id)) menuScr = id; }
+function show(id) { for (const o of [...MENUS, 'lvlup', 'pause', 'end']) $(o).classList.toggle('hidden', o !== id); const inMenu = !G || MENUS.includes(id); $('hud').classList.toggle('hidden', inMenu); const off = inMenu || id === 'pause' || id === 'end'; for (const b of ['muteb', 'camb', 'pauseb', 'barb']) $(b).classList.toggle('hidden', off); if (MENUS.includes(id)) menuScr = id; }
 
 // ---------- Input ----------
 const keys = {}; let joy = null;
@@ -1215,7 +1217,7 @@ const endJoy = e => { if (joy && e.pointerId === joy.id) { joy = null; $('joy').
 addEventListener('pointerup', endJoy); addEventListener('pointercancel', endJoy);
 $('act').onclick = tryTruck; $('camb').onclick = () => { camMode = 1 - camMode; };
 const ICO = { noise: '<svg class="ic" viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6L8 10z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>', mute: '<svg class="ic" viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6L8 10z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>', radio: '<svg class="ic" viewBox="0 0 24 24"><rect x="3" y="9" width="18" height="11" rx="2"/><path d="M7 9l10-5"/><circle cx="15" cy="14.5" r="2.5"/><path d="M6 13h4M6 16h4"/></svg>' };
-function toggleMute() { muted = !muted; $('muteb').innerHTML = muted ? ICO.mute : ICO.noise; }
+function toggleMute() { muted = !muted; $('muteb').innerHTML = (muted ? ICO.mute : ICO.noise) + '<kbd>M</kbd>'; }
 $('muteb').onclick = toggleMute; $('barb').onclick = () => placeBarricade();
 $('go').onclick = () => { if (!roster.includes(chosen)) return; audioInit(); player.visible = true; newGame(parseInt(seedIn.value, 10) || 1); };
 $('tomenu').onclick = () => goMenu('title'); $('pmenu').onclick = () => goMenu('title');
@@ -1629,7 +1631,7 @@ function render(dt) {
   const near = nearTruck(); const pr = $('prompt');
   if (near && !G.finale) { pr.textContent = G.parts.size >= G.need ? 'Press E to start the truck' : `Truck needs ${G.need} of 3 parts (have ${G.parts.size})`; pr.classList.remove('hidden'); }
   else if (near && G.ready) { pr.textContent = 'Get in!'; pr.classList.remove('hidden'); } else pr.classList.add('hidden');
-  $('act').classList.toggle('hidden', !(near && !G.finale && G.parts.size >= G.need) || matchMedia('(hover:hover)').matches);
+  $('act').classList.toggle('hidden', !(near && !G.finale && G.parts.size >= G.need));
   $('scrap').textContent = G.scrap; $('barb').classList.toggle('poor', G.scrap < CFG.barCost); $('noiseb').firstChild.style.width = Math.min(100, G.noise * 9) + '%';
   G.mmT -= dt; if (G.mmT <= 0) { G.mmT = 0.2; drawMinimap();
     const fb = $('fol'); fb.innerHTML = '';
