@@ -94,7 +94,7 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
   <div id="finale" class="hidden"></div>
   <div id="harrow" class="hidden"><span>HORDE</span></div>
   <div id="prompt" class="hidden"></div>
-  <div id="keys">WASD move · B barricade · E vehicle · C camera · M sound · P pause</div>
+  <div id="keys">WASD move · B build · E vehicle · C camera · M sound · P pause</div>
 </div>
 
 <style>
@@ -160,7 +160,7 @@ button.big{min-height:54px;font:600 19px Oswald,sans-serif;letter-spacing:.3px;t
       <button id="breset" class="alt">Reset save</button>
     </div>
     <p class="small" id="loading">Loading three.js…</p>
-    <p class="small">Build 14 Dec · 6 (PC buttons)</p>
+    <p class="small">Build 14 Dec · 7 (survivor builds)</p>
   </div>
 </div>
 <div id="select" class="ov menu hidden">
@@ -194,12 +194,12 @@ button.big{min-height:54px;font:600 19px Oswald,sans-serif;letter-spacing:.3px;t
       <li>The horde locks to the furthest point you've reached. Going back doesn't make it easier.</li>
       <li>Light beams mark buildings worth looting. Three hold truck parts; leads in the bottom left narrow them down.</li>
       <li>Doorways lead inside. Zombies follow you in.</li>
-      <li>Hordes arrive from one direction, marked by a red arrow. Scrap builds barricades (B).</li>
+      <li>Hordes arrive from one direction, marked by a red arrow. Scrap pays for your survivor's build (B): each survivor builds something different.</li>
       <li>Blue beams are survivors. Up to 2 follow and fight. Get them out alive and they become playable.</li>
       <li>Guns are loud, and noise draws more zombies.</li>
       <li>Start the vehicle at the end of each level and hold out until it runs.</li>
     </ul>
-    <p class="small">Keyboard: WASD or arrows move, B barricade, E vehicle, C camera, M sound, P pause. Touch: drag anywhere to move.</p>
+    <p class="small">Keyboard: WASD or arrows move, B build, E vehicle, C camera, M sound, P pause. Touch: drag anywhere to move.</p>
     <div class="btns"><button class="alt" id="hback">Back</button></div>
   </div>
 </div>
@@ -997,13 +997,36 @@ function makeHuman(shirt, fw) {
   g.userData = H; world.add(g); return g;
 }
 const ARCH = {
-  drifter: { n: 'Drifter', d: 'Pistol. Nothing special, nothing to lose.', w: { pistol: 1 }, c: '#c7782f', fw: 'gun' },
-  deputy: { n: 'Deputy', d: 'Pistol at level 2. All damage +15%.', w: { pistol: 2 }, dmg: 0.15, c: '#7a7350', fw: 'gun' },
-  farmhand: { n: 'Farmhand', d: 'Starts with the bat instead of a gun. +30 max health.', w: { pistol: 0, bat: 1 }, hp: 30, c: '#8a5a32', fw: 'melee' },
-  nurse: { n: 'Nurse', d: 'Pistol. First aid kits heal twice as much.', w: { pistol: 1 }, med: 2, c: '#4f9aa3', fw: 'gun' },
-  mechanic: { n: 'Mechanic', d: 'Pistol. Starts the truck with just 1 part.', w: { pistol: 1 }, need: 1, c: '#34508a', fw: 'gun' },
-  hunter: { n: 'Hunter', d: 'Shotgun instead of a pistol.', w: { pistol: 0, shotgun: 1 }, c: '#4f6b3a', fw: 'spread' }
+  drifter: { n: 'Drifter', d: 'Pistol. Nothing special, nothing to lose.', w: { pistol: 1 }, c: '#c7782f', fw: 'gun' , b: 'barricade' },
+  deputy: { n: 'Deputy', d: 'Pistol at level 2. All damage +15%.', w: { pistol: 2 }, dmg: 0.15, c: '#7a7350', fw: 'gun' , b: 'flare' },
+  farmhand: { n: 'Farmhand', d: 'Starts with the bat instead of a gun. +30 max health.', w: { pistol: 0, bat: 1 }, hp: 30, c: '#8a5a32', fw: 'melee' , b: 'spikes' },
+  nurse: { n: 'Nurse', d: 'Pistol. First aid kits heal twice as much.', w: { pistol: 1 }, med: 2, c: '#4f9aa3', fw: 'gun' , b: 'aid' },
+  mechanic: { n: 'Mechanic', d: 'Pistol. Starts the truck with just 1 part.', w: { pistol: 1 }, need: 1, c: '#34508a', fw: 'gun' , b: 'fence' },
+  hunter: { n: 'Hunter', d: 'Shotgun instead of a pistol.', w: { pistol: 0, shotgun: 1 }, c: '#4f6b3a', fw: 'spread' , b: 'turret' }
 };
+const BUILDS = {
+  barricade: { n: 'Barricade', cost: 4, d: 'a wooden wall that blocks the dead' },
+  flare: { n: 'Road flare', cost: 2, d: 'a flare that pulls the dead toward it and burns them' },
+  spikes: { n: 'Spike trap', cost: 3, d: 'a bed of spikes that slows and cuts anything that crosses it' },
+  aid: { n: 'Aid station', cost: 5, d: 'a first aid post that heals you and your crew nearby' },
+  fence: { n: 'Shock fence', cost: 5, d: 'a live wire fence that blocks and shocks the dead' },
+  turret: { n: 'Deer rifle', cost: 6, d: 'a rifle on a stand that shoots the nearest dead until the ammo runs out' }
+};
+const BICO = {
+  barricade: '<path d="M3 8h18M3 15h18"/><path d="M6 5v15M18 5v15"/><path d="M4 8l5 7M15 8l5 7"/>',
+  flare: '<path d="M10 21l4-12"/><path d="M14 9c-2-2-1-5 1-6 0 2 3 3 2 6-1 1-2 1-3 0z"/>',
+  spikes: '<path d="M3 20h18"/><path d="M5 20l2-9 2 9M10 20l2-11 2 11M15 20l2-9 2 9"/>',
+  aid: '<rect x="4" y="6" width="16" height="13" rx="2"/><path d="M12 9v7M8.5 12.5h7"/><path d="M9 6V4h6v2"/>',
+  fence: '<path d="M5 4v17M19 4v17"/><path d="M5 9h14M5 15h14"/><path d="M12 6l-2 4h4l-2 4"/>',
+  turret: '<path d="M4 21l5-8M14 21l-5-8M9 13v8"/><path d="M5 11h14l2-1"/><path d="M9 11V9h4"/>'
+};
+let builds = [];
+const curBuild = () => BUILDS[(G && G.arch && G.arch.b) || 'barricade'];
+function setBuildButton() {
+  const k = (G && G.arch && G.arch.b) || 'barricade', B = BUILDS[k];
+  $('barb').innerHTML = `<svg class="ic" viewBox="0 0 24 24">${BICO[k]}</svg><em>${B.cost}</em><kbd>B</kbd>`;
+  $('barb').setAttribute('aria-label', 'Build ' + B.n.toLowerCase());
+}
 const NAMES = ['Mara', 'Dale', 'Rosa', 'Hank', 'June', 'Earl', 'Tess', 'Cody', 'Lou', 'Nadine', 'Wes', 'Bea', 'Otis', 'Ruth'];
 const META = {
   tough: { n: 'Toughness', d: '+10 max health', max: 5, cost: 30 },
@@ -1040,7 +1063,7 @@ function renderRoster() {
 }
 function renderDetail(k) {
   const a = ARCH[k], own = roster.includes(k), p = document.getElementById('sdetail'); p.innerHTML = '';
-  const h = document.createElement('h3'); h.textContent = a.n; const d = document.createElement('p'); d.textContent = own ? a.d : 'Locked. Find this survivor during a run and get them out alive.';
+  const h = document.createElement('h3'); h.textContent = a.n; const d = document.createElement('p'); d.textContent = own ? a.d + ' Builds: ' + BUILDS[a.b].n + '.' : 'Locked. Find this survivor during a run and get them out alive.';
   p.append(h, d);
   const w = Object.keys(a.w).filter(x => a.w[x] > 0).map(x => WNAME[x] + (a.w[x] > 1 ? ' (level ' + a.w[x] + ')' : '')).join(', ');
   for (const [l, v] of [['Starting weapon', w || 'Pistol'], ['Health', CFG.hp + (a.hp || 0) + 10 * ml('tough')], ['Truck parts needed', a.need || 2], ['Status', own ? (k === chosen ? 'Selected' : 'Unlocked') : 'Locked']]) { const r = document.createElement('div'); r.className = 'kv'; const s1 = document.createElement('span'); s1.textContent = l; const s2 = document.createElement('b'); s2.textContent = v; r.append(s1, s2); p.appendChild(r); }
@@ -1148,7 +1171,7 @@ function newGame(seed) {
   const A = ARCH[chosen] || ARCH.drifter, mhp = CFG.hp + (A.hp || 0) + 10 * ml('tough');
   P = { x: 0, z: 6, hp: mhp, maxhp: mhp, lvl: 1, xp: 0, face: Math.PI, walk: 0, hurtT: 0, bin: null };
   G = { t: 0, lt: 0, kills: 0, maxProg: 0, maxZone: 0, zonesTotal: 0, escapes: 0, unlocked: [], spawnAcc: 0, parts: new Set(), finale: false, finT: 0, ready: false, queue: 0, threat: 0, cdT: {}, wl: Object.assign({ pistol: 1, shotgun: 0, bat: 0, molotov: 0 }, A.w), arch: A, need: A.need || 2, noise: 0, scrap: 3 * ml('scav'), leads: [], groanT: 2, beatT: 0, fullT: 0, pl: { speed: 0, maxhp: 0, magnet: 0, dmg: 0, cd: 0 }, cl: { cdmg: 0, crate: 0, chp: 0, cregen: 0, crev: 0, cslot: 0 }, mmT: 0, fadeT: 0, near: [], shake: 0, hordeT: 80, hordeA: null, hordeShow: 0, revived: false, inv: 0 };
-  F = []; torso.material.color.set(A.c); $('needN').textContent = G.need; player.visible = true;
+  F = []; setBuildButton(); torso.material.color.set(A.c); $('needN').textContent = G.need; player.visible = true;
   loadLevel(0);
   state = 'play'; show(null);
 }
@@ -1158,7 +1181,7 @@ function loadLevel(lv) {
   buildWorld(curSeed * 31 + lv * 977, lv); rand = Math.random;
   Object.assign(G, { lt: 0, maxProg: 0, maxZone: 0, parts: new Set(), finale: false, finT: 0, ready: false, leads: [], hordeT: 80, hordeA: null, hordeShow: 0, spawnAcc: 0, noise: 0 });
   P.x = 0; P.z = 6; P.bin = null; P.face = Math.PI;
-  Z = []; gems = []; meds = []; buls = []; decalN = 0; decalIM.count = 0; fires = []; rings = []; scraps = []; bars = []; PRT = [];
+  Z = []; gems = []; meds = []; buls = []; decalN = 0; decalIM.count = 0; fires = []; rings = []; scraps = []; bars = []; for (const b of builds) b.dead = true; builds = []; PRT = [];
   F = F.filter(f => !f.dead && !f.down);
   F.forEach((f, i) => { f.g = makeHuman(ARCH[f.arch].c, ARCH[f.arch].fw); f.x = (i - 0.5) * 2.4; f.z = 8.5; f.bin = null; f.ring = new THREE.Mesh(ringGeo2, new THREE.MeshBasicMaterial({ color: '#8fe07a', transparent: true, opacity: 0.8, depthWrite: false })); world.add(f.ring); });
   const taken = new Set([chosen, ...F.map(f => f.arch)]), others = Object.keys(ARCH).filter(k => !taken.has(k));
@@ -1347,17 +1370,62 @@ function followers(dt) {
 // ---------- Barricades ----------
 function placeBarricade() {
   if (state !== 'play') return;
-  if (G.scrap < CFG.barCost) { toast(`A barricade costs ${CFG.barCost} scrap. You have ${G.scrap}.`); return; }
-  if (bars.length >= 8) { toast('Eight barricades is the limit.'); return; }
+  const k = G.arch.b || 'barricade', B = BUILDS[k];
+  if (G.scrap < B.cost) { toast(`A ${B.n.toLowerCase()} costs ${B.cost} scrap. You have ${G.scrap}.`); return; }
+  if (bars.length + builds.length >= 8) { toast('Eight builds is the limit. Older ones have to fall first.'); return; }
   const fx = Math.sin(P.face), fz = Math.cos(P.face), x = P.x + fx * 2.2, z = P.z + fz * 2.2;
   const across = Math.abs(fz) > Math.abs(fx), w = across ? 3.6 : 0.8, d = across ? 0.8 : 3.6;
-  if (blocked(x, z) || blocked(x + w / 2 - 0.1, z + d / 2 - 0.1) || blocked(x - w / 2 + 0.1, z - d / 2 + 0.1)) { toast('No room for a barricade here.'); return; }
-  const m = new THREE.Group();
-  for (let k = 0; k < 3; k++) { const p = new THREE.Mesh(BOX, M(['#8a6a44', '#7a5c3a', '#96744c'][k])); p.scale.set(across ? w : 0.3, 0.32, across ? 0.3 : d); p.position.set(across ? 0 : (k - 1) * 0.22, 0.3 + k * 0.42, across ? (k - 1) * 0.22 : 0); p.rotation.y = (k - 1) * 0.04; p.castShadow = true; m.add(p); }
-  for (const sd of [-1, 1]) { const p = new THREE.Mesh(BOX, M('#5e4630')); p.scale.set(0.22, 1.5, 0.22); p.position.set(across ? sd * (w / 2 - 0.3) : 0, 0.75, across ? 0 : sd * (d / 2 - 0.3)); m.add(p); }
+  const wall = k === 'barricade' || k === 'fence';
+  if (wall ? (blocked(x, z) || blocked(x + w / 2 - 0.1, z + d / 2 - 0.1) || blocked(x - w / 2 + 0.1, z - d / 2 + 0.1)) : blocked(x, z)) { toast(`No room for a ${B.n.toLowerCase()} here.`); return; }
+  const m = new THREE.Group(), add = (c, sx, sy, sz, px, py, pz, geo = BOX, mat) => { const p = new THREE.Mesh(geo, mat || M(c)); p.scale.set(sx, sy, sz); p.position.set(px, py, pz); p.castShadow = true; m.add(p); return p; };
+  const ax = (a, b) => across ? [a, b] : [b, a];
+  if (k === 'barricade') {
+    for (let q = 0; q < 3; q++) { const p = add(['#8a6a44', '#7a5c3a', '#96744c'][q], across ? w : 0.3, 0.32, across ? 0.3 : d, across ? 0 : (q - 1) * 0.22, 0.3 + q * 0.42, across ? (q - 1) * 0.22 : 0); p.rotation.y = (q - 1) * 0.04; }
+    for (const sd of [-1, 1]) add('#5e4630', 0.22, 1.5, 0.22, across ? sd * (w / 2 - 0.3) : 0, 0.75, across ? 0 : sd * (d / 2 - 0.3));
+  } else if (k === 'fence') {
+    for (const sd of [-1, 0, 1]) add('#6b6f74', 0.16, 1.6, 0.16, across ? sd * (w / 2 - 0.2) : 0, 0.8, across ? 0 : sd * (d / 2 - 0.2));
+    const wm = new THREE.MeshStandardMaterial({ color: '#9fd8ff', emissive: '#3aa0ff', emissiveIntensity: 1.2 });
+    for (const y of [0.45, 0.85, 1.25]) add('', across ? w - 0.2 : 0.05, 0.05, across ? 0.05 : d - 0.2, 0, y, 0, BOX, wm);
+    add('#d8b020', 0.5, 0.4, 0.4, across ? -w / 2 + 0.2 : 0.4, 0.2, across ? 0.4 : -d / 2 + 0.2);
+  } else if (k === 'flare') {
+    const fm = new THREE.MeshStandardMaterial({ color: '#ff5a3a', emissive: '#ff3a1a', emissiveIntensity: 2.4 });
+    const st = add('#b22a1e', 0.12, 0.7, 0.12, 0, 0.12, 0); st.rotation.z = 1.3; add('', 0.16, 0.16, 0.16, 0.36, 0.2, 0, BOX, fm);
+  } else if (k === 'spikes') {
+    add('#5e4630', 2.6, 0.1, 2.6, 0, 0.05, 0);
+    const cone = new THREE.ConeGeometry(0.09, 0.5, 4); for (let a = 0; a < 4; a++) for (let b = 0; b < 4; b++) add('#a8acb0', 1, 1, 1, -0.95 + a * 0.63, 0.32, -0.95 + b * 0.63, cone);
+  } else if (k === 'aid') {
+    add('#e8e4da', 0.9, 0.6, 0.7, 0, 0.3, 0); add('#c8302a', 0.5, 0.03, 0.14, 0, 0.61, 0); add('#c8302a', 0.14, 0.03, 0.5, 0, 0.61, 0);
+    const rg = new THREE.Mesh(new THREE.RingGeometry(3.0, 3.2, 40), new THREE.MeshBasicMaterial({ color: '#7fe08a', transparent: true, opacity: 0.45, depthWrite: false })); rg.rotation.x = -Math.PI / 2; rg.position.y = 0.06; m.add(rg);
+  } else if (k === 'turret') {
+    for (let a = 0; a < 3; a++) { const l = add('#5e4630', 0.1, 1.1, 0.1, Math.cos(a * 2.09) * 0.3, 0.5, Math.sin(a * 2.09) * 0.3); l.rotation.set(Math.sin(a * 2.09) * 0.35, 0, -Math.cos(a * 2.09) * 0.35); }
+    add('#7a7058', 1.2, 0.3, 1.2, 0, 0.15, 0);
+    const gun = new THREE.Group(); gun.position.y = 1.08; m.add(gun);
+    const g1 = new THREE.Mesh(BOX, M('#2e2a26')); g1.scale.set(0.12, 0.14, 1.3); g1.position.z = 0.3; gun.add(g1);
+    const g2 = new THREE.Mesh(BOX, M('#6a4a2e')); g2.scale.set(0.16, 0.2, 0.5); g2.position.z = -0.3; gun.add(g2);
+    m.userData.gun = gun;
+  }
   m.position.set(x, 0, z); world.add(m);
-  bars.push({ x0: x - w / 2, x1: x + w / 2, z0: z - d / 2, z1: z + d / 2, x, z, hp: CFG.barHp, m });
-  G.scrap -= CFG.barCost; sfx('build');
+  if (wall) bars.push({ k, x0: x - w / 2, x1: x + w / 2, z0: z - d / 2, z1: z + d / 2, x, z, hp: k === 'fence' ? CFG.barHp * 0.75 : CFG.barHp, m, shock: k === 'fence' });
+  else { const hp = { flare: 120, spikes: 260, aid: 120, turret: 160 }[k]; builds.push({ k, x, z, hp, max: hp, m, life: { flare: 14, aid: 24 }[k] || 0, ammo: k === 'turret' ? 30 : 0, cd: 0, fx: 0, bin: entAt(x, z), dead: false, down: false }); }
+  G.scrap -= B.cost; sfx('build');
+}
+function updateBuilds(dt) {
+  for (let i = builds.length - 1; i >= 0; i--) {
+    const b = builds[i]; b.cd -= dt; b.fx -= dt;
+    for (const z of Z) { const e = Math.hypot(z.x - b.x, z.z - b.z);
+      if (b.k === 'spikes') { if (Math.abs(z.x - b.x) < 1.35 && Math.abs(z.z - b.z) < 1.35) { z.hp -= 16 * dt; z.slowT = 0.15; b.hp -= 5 * dt; if (Math.random() < dt * 3) burst(z.x, 0.4, z.z, 1, '#7a1d14', 2, 1.5, 0.3, 0.7); } }
+      else if (b.k === 'flare') { if (e < 1.8) { z.hp -= 10 * dt; if (Math.random() < dt * 4) z.hit = 0.08; } }
+      else if (e < z.r + 0.7) b.hp -= ZT[z.type].dmg * 0.8 * dt; }
+    if (b.k === 'flare') { if (b.fx <= 0) { b.fx = 0.07; burst(b.x + 0.36, 0.3, b.z, 2, Math.random() < 0.5 ? '#ff6a3a' : '#ffd27a', 1.2, 3, 0.45, 1); } G.noise += dt * 0.6; }
+    if (b.k === 'aid') { b.m.children[3].material.opacity = 0.3 + 0.2 * Math.sin(G.t * 4);
+      if (Math.hypot(P.x - b.x, P.z - b.z) < 3.2 && P.hp < P.maxhp) { P.hp = Math.min(P.maxhp, P.hp + 5 * (G.arch.med || 1) * dt); if (b.fx <= 0) { b.fx = 0.4; burst(P.x, 1.6, P.z, 2, '#7fe08a', 1, 2, 0.5, 0.9); } }
+      for (const f of F) if (!f.dead && !f.down && Math.hypot(f.x - b.x, f.z - b.z) < 3.2) f.hp = Math.min(f.max, f.hp + 5 * dt); }
+    if (b.k === 'turret' && b.cd <= 0) { let best = null, bd = 13; for (const z of Z) { const e = Math.hypot(z.x - b.x, z.z - b.z); if (e < bd) { bd = e; best = z; } }
+      if (best) { const ang = Math.atan2(best.z - b.z, best.x - b.x); b.m.userData.gun.rotation.y = Math.atan2(best.x - b.x, best.z - b.z); fireBullet(ang, 18 + 2 * G.threat, 0.6, 30, 1, b.x + Math.cos(ang) * 0.9, b.z + Math.sin(ang) * 0.9); burst(b.x + Math.cos(ang) * 1, 1.1, b.z + Math.sin(ang) * 1, 1, '#ffd27a', 1.5, 0.5, 0.08, 1.2); b.ammo--; b.cd = 0.6; G.noise += 0.3; sfx('fshot'); } else b.cd = 0.25; }
+    if (b.life) { b.life -= dt; if (b.life <= 0) b.hp = 0; }
+    if (b.k === 'turret' && b.ammo <= 0) b.hp = 0;
+    if (b.hp <= 0) { b.dead = true; burst(b.x, 0.6, b.z, 10, b.k === 'aid' ? '#e8e4da' : '#8a6a44', 4, 3, 0.6, 1.2); world.remove(b.m); builds.splice(i, 1); if (b.k !== 'flare' && b.k !== 'aid') sfx('break'); }
+  }
 }
 function explode(x, z) {
   sfx('boom'); G.shake = Math.max(G.shake, 0.4); addRing(x, z, 3.4, '#b8d870', true); burst(x, 1, z, 26, '#9fbf4a', 7, 5, 0.7, 1.3);
@@ -1485,13 +1553,13 @@ function update(dt) {
     const dP = Math.hypot(P.x - z.x, P.z - z.z) || 1;
     if (dP > CFG.despawn && !G.finale) { Z.splice(i, 1); continue; }
     z.rt = (z.rt || 0) - dt;
-    if (z.rt <= 0) { z.rt = 0.5; z.tg = null; let bd = dP; for (const f of act) { const e = Math.hypot(f.x - z.x, f.z - z.z); if (e < bd) { bd = e; z.tg = f; } } }
+    if (z.rt <= 0) { z.rt = 0.5; z.tg = null; let bd = dP; for (const f of act) { const e = Math.hypot(f.x - z.x, f.z - z.z); if (e < bd) { bd = e; z.tg = f; } } for (const b of builds) if (b.k === 'flare') { const e = Math.hypot(b.x - z.x, b.z - z.z); if (e < 18 && e < bd + 10) { bd = e; z.tg = b; } } }
     if (z.tg && (z.tg.dead || z.tg.down)) z.tg = null;
     const tgx = z.tg ? z.tg.x : P.x, tgz = z.tg ? z.tg.z : P.z; let nx2 = tgx, nz2 = tgz;
     if (ents.length) { const zb = entAt(z.x, z.z), tb = z.tg ? z.tg.bin : P.bin; if (zb !== tb) { const g2 = navGoal(z.x, z.z, zb, tgx, tgz, tb); nx2 = g2[0]; nz2 = g2[1]; } }
     let dx = nx2 - z.x, dz = nz2 - z.z; const dn = Math.hypot(dx, dz) || 1, d = Math.hypot(tgx - z.x, tgz - z.z) || 1;
     dx /= dn; dz /= dn;
-    let vx = dx * z.sp, vz = dz * z.sp;
+    let vx = dx * z.sp, vz = dz * z.sp; if (z.slowT > 0) { z.slowT -= dt; vx *= 0.4; vz *= 0.4; }
     if (z.sideT > 0) { z.sideT -= dt; vx += -dz * z.side * z.sp * 0.9; vz += dx * z.side * z.sp * 0.9; }
     if (z.kb > 0) { z.kb -= dt; vx = z.kx; vz = z.kz; }
     // separation
@@ -1502,13 +1570,14 @@ function update(dt) {
     z.chk += dt;
     if (z.chk > 0.5) { const moved = Math.hypot(z.x - z.lx, z.z - z.lz); if (moved < z.sp * 0.5 * 0.35 && d > 2 && z.sideT <= 0) { z.side = Math.random() < 0.5 ? -1 : 1; z.sideT = 0.9; } z.lx = z.x; z.lz = z.z; z.chk = 0; }
     z.bob += dt * z.sp * 2.2; if (z.hit > 0) z.hit -= dt;
-    for (const b of bars) { const cx = Math.max(b.x0, Math.min(z.x, b.x1)), cz = Math.max(b.z0, Math.min(z.z, b.z1)); if (Math.hypot(z.x - cx, z.z - cz) < z.r + 0.2) b.hp -= t.dmg * 0.8 * dt; }
+    for (const b of bars) { const cx = Math.max(b.x0, Math.min(z.x, b.x1)), cz = Math.max(b.z0, Math.min(z.z, b.z1)); if (Math.hypot(z.x - cx, z.z - cz) < z.r + 0.2) { b.hp -= t.dmg * 0.8 * dt; if (b.shock) { z.hp -= 14 * dt; if (Math.random() < dt * 5) { z.hit = 0.08; burst(cx, 0.9, cz, 2, '#9fd8ff', 3, 2, 0.25, 0.8); } } } }
     if (z.type === 'screamer' && dP < 18) { z.scr = (z.scr || 0) + dt; if (z.scr > 1.8) z.hit = 0.05; if (z.scr > 3.2) { z.scr = -7; sfx('scream'); toast('A Screamer called the horde!'); spawnBurst(8 + Math.floor(G.threat * 4)); G.noise += 3; } }
     const dm = t.dmg * (1 + CFG.dmgPerThreat * G.threat);
     if (dP < z.r + 0.45) contact += dm;
     if (z.tg && d < z.r + 0.45) z.tg.hp -= dm * 0.6 * dt;
   }
   for (let i = bars.length - 1; i >= 0; i--) if (bars[i].hp <= 0) { burst(bars[i].x, 0.8, bars[i].z, 14, '#8a6a44', 5, 4, 0.7, 1.4); world.remove(bars[i].m); bars.splice(i, 1); sfx('break'); }
+  updateBuilds(dt);
   followers(dt);
   if (contact && G.inv <= 0) { P.hp -= contact * dt * (1 - 0.05 * ml('skin')); P.hurtT = 0.25; G.shake = Math.min(0.35, G.shake + dt * 2); sfx('hurt'); }
   if (P.hp < P.maxhp * 0.3) { G.beatT -= dt; if (G.beatT <= 0) { G.beatT = 0.85; sfx('beat'); } }
@@ -1632,7 +1701,7 @@ function render(dt) {
   if (near && !G.finale) { pr.textContent = G.parts.size >= G.need ? 'Press E to start the truck' : `Truck needs ${G.need} of 3 parts (have ${G.parts.size})`; pr.classList.remove('hidden'); }
   else if (near && G.ready) { pr.textContent = 'Get in!'; pr.classList.remove('hidden'); } else pr.classList.add('hidden');
   $('act').classList.toggle('hidden', !(near && !G.finale && G.parts.size >= G.need));
-  $('scrap').textContent = G.scrap; $('barb').classList.toggle('poor', G.scrap < CFG.barCost); $('noiseb').firstChild.style.width = Math.min(100, G.noise * 9) + '%';
+  $('scrap').textContent = G.scrap; $('barb').classList.toggle('poor', G.scrap < curBuild().cost); $('noiseb').firstChild.style.width = Math.min(100, G.noise * 9) + '%';
   G.mmT -= dt; if (G.mmT <= 0) { G.mmT = 0.2; drawMinimap();
     const fb = $('fol'); fb.innerHTML = '';
     for (const f of F) { if (f.dead) continue; const d = document.createElement('div'); d.className = 'fp' + (f.down ? ' down' : ''); const u = document.createElement('u'); u.style.background = ARCH[f.arch].c; const n = document.createElement('span'); n.textContent = f.down ? `${f.name} down ${Math.ceil(f.downT)}s` : f.name; const br = document.createElement('span'); br.className = 'bar'; const bi = document.createElement('i'); bi.style.width = (f.down ? f.revive / 2.5 : f.hp / f.max) * 100 + '%'; br.appendChild(bi); d.append(u, n, br); fb.appendChild(d); } }
@@ -1651,7 +1720,7 @@ if (location.hostname.endsWith('github.io')) {
   const ai = document.createElement('link'); ai.rel = 'apple-touch-icon'; ai.href = 'icon-192.png'; document.head.appendChild(ai);
   if ('serviceWorker' in navigator) navigator.serviceWorker.getRegistrations().then(rs => rs.forEach(r => r.unregister())).catch(() => {});
 }
-window.LRO = { get state() { return state; }, CFG, get ents() { return ents; }, get LV() { return LV; }, meta: () => meta, get F() { return F; }, get rescues() { return rescues; }, get bars() { return bars; }, place: () => placeBarricade(), get G() { return G; }, get P() { return P; }, get Z() { return Z; }, get pois() { return pois; }, get truck() { return truck; } };
+window.LRO = { get state() { return state; }, CFG, get ents() { return ents; }, get LV() { return LV; }, meta: () => meta, get F() { return F; }, get rescues() { return rescues; }, get bars() { return bars; }, get builds() { return builds; }, setArch: k => { G.arch = ARCH[k]; setBuildButton(); }, place: () => placeBarricade(), get G() { return G; }, get P() { return P; }, get Z() { return Z; }, get pois() { return pois; }, get truck() { return truck; } };
 buildWorld(+seedIn.value || 1);
 P = { x: 0, z: 6 }; camera.position.set(34, 46, 40); camera.lookAt(0, 0, 6);
 renderer.render(scene, camera);
