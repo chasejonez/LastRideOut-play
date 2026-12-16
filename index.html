@@ -94,7 +94,7 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
   <div id="finale" class="hidden"></div>
   <div id="harrow" class="hidden"><span>HORDE</span></div>
   <div id="prompt" class="hidden"></div>
-  <div id="keys">WASD move · B build · E vehicle · C camera · M sound · P pause</div>
+  <div id="keys">WASD move · B build · E vehicle · T tilt-shift · F fps · C camera · M sound · P pause</div>
 </div>
 
 <style>
@@ -157,10 +157,11 @@ button.big{min-height:54px;font:600 19px Oswald,sans-serif;letter-spacing:.3px;t
       <button id="bupg" class="alt big">Upgrades <span class="pill">Caps <b id="caps1">0</b></span></button>
       <button id="bhow" class="alt big">How to play</button>
       <button id="bgfx" class="alt">Graphics: High</button>
+      <button id="btilt" class="alt">Tilt-shift: Subtle</button>
       <button id="breset" class="alt">Reset save</button>
     </div>
     <p class="small" id="loading">Loading three.js…</p>
-    <p class="small">Build 14 Dec · 8 (bear trap)</p>
+    <p class="small">Build 15 Dec · 9 (journey test)</p>
   </div>
 </div>
 <div id="select" class="ov menu hidden">
@@ -205,7 +206,7 @@ button.big{min-height:54px;font:600 19px Oswald,sans-serif;letter-spacing:.3px;t
 </div>
 <div id="confirm" class="ov hidden"><div class="card"><h2>Erase your save?</h2><p>This removes all caps, upgrades and unlocked survivors on this device. It can't be undone.</p><div class="btns"><button id="cyes">Erase save</button><button class="alt" id="cno">Cancel</button></div></div></div>
 <div id="lvlup" class="ov hidden"><div class="card"><h2>Level up: pick one</h2><p class="small">Keys 1, 2, 3 or tap.</p><div id="choices"></div></div></div>
-<div id="pause" class="ov hidden"><div class="card"><h2>Paused</h2><div class="btns"><button id="resume">Resume</button><button class="alt" id="quit">Restart this seed</button><button class="alt" id="pmenu">Main menu</button></div></div></div>
+<div id="pause" class="ov hidden"><div class="card"><h2>Paused</h2><div class="btns"><button id="resume">Resume</button><button class="alt" id="ptilt">Tilt-shift: Subtle</button><button class="alt" id="pstress">Stress test: off</button><button class="alt" id="quit">Restart this seed</button><button class="alt" id="pmenu">Main menu</button></div></div></div>
 <div id="end" class="ov hidden"><div class="card"><h2 id="endt">You died</h2><p id="ends"></p><div class="stats" id="endstats"></div><p id="unl"></p><div class="btns"><button id="again">Retry same seed</button><button class="alt" id="again2">New run</button><button class="alt" id="tomenu">Main menu</button></div></div></div>
 
 <style>
@@ -235,6 +236,17 @@ button.big{min-height:54px;font:600 19px Oswald,sans-serif;letter-spacing:.3px;t
 #act{position:fixed}
 </style>
 <style>
+#road{z-index:8}
+#road .card{max-width:620px}
+#atlas svg{width:100%;height:auto;max-height:140px;display:block;margin:4px auto 6px}
+.rgrid{display:grid;gap:8px;margin:8px 0 12px}
+.rgrid button{text-align:left;display:block;width:100%;padding:10px 12px;background:#332e28;color:var(--ink);min-height:56px;border:2px solid transparent}
+.rgrid button b{display:block;font-family:Oswald,sans-serif;font-size:15px;color:var(--amber)}
+.rgrid button span{font-size:13px;color:var(--dim)}
+.rgrid button.on{border-color:var(--amber);background:#3d3528}
+.rgrid button:disabled{opacity:.4}
+#road h3{font:600 13px Oswald,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin:10px 0 0}
+#fps{position:fixed;left:50%;bottom:6px;transform:translateX(-50%);z-index:4;background:rgba(10,8,6,.7);color:#9fe07a;font:600 12px/1 monospace;padding:5px 8px;border-radius:6px;pointer-events:none}
 #fade{position:fixed;inset:0;background:#0d0b09;opacity:0;pointer-events:none;transition:opacity .8s;z-index:6}
 #lvcard{position:fixed;left:0;right:0;top:34%;text-align:center;pointer-events:none;z-index:7;opacity:0}
 #lvcard.on{animation:card 3.4s forwards}
@@ -249,6 +261,11 @@ button.big{min-height:54px;font:600 19px Oswald,sans-serif;letter-spacing:.3px;t
 #shop button:disabled{opacity:.5;cursor:default}
 </style>
 <div id="fade"></div>
+<div id="road" class="ov hidden"><div class="card"><h2 id="roadt">Road stop</h2><p class="small" id="roads"></p><div id="atlas"></div>
+<h3>Pick one</h3><div id="revents" class="rgrid"></div>
+<div id="rroutes"><h3>Crossroads: choose your road</h3><div id="rroute" class="rgrid"></div></div>
+<div class="btns"><button id="roadgo" disabled>Drive on</button></div></div></div>
+<div id="fps" class="hidden"></div>
 <div id="lvcard"><b id="lvt"></b><span id="lvs"></span></div>
 <div id="joy" class="hidden"><div id="knob"></div></div>
 <button id="act" class="hidden">Start the engine<kbd>E</kbd></button>
@@ -326,9 +343,25 @@ function resize() {
   camera.left = -hw; camera.right = hw; camera.top = hh; camera.bottom = -hh; camera.updateProjectionMatrix();
 }
 let QUAL = 'high'; try { QUAL = localStorage.getItem('lro.gfx') || (innerWidth < 700 ? 'low' : 'high'); } catch (e) {}
-let composer = null, gtao = null, bloom = null;
+let composer = null, gtao = null, bloom = null, tiltH = null, tiltV = null;
+let TILT = 'subtle'; try { TILT = localStorage.getItem('lro.tilt') || 'subtle'; } catch (e) {}
+const TILTS = { subtle: { amt: 2.2, top: 0.80, bot: 0.10 }, strong: { amt: 3.4, top: 0.60, bot: 0.30 } };
+const TILT_SH = { uniforms: { tDiffuse: { value: null }, uDir: { value: null }, uRes: { value: null }, uAmt: { value: 0 }, uTop: { value: 0.8 }, uBot: { value: 0.1 } },
+  vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+  fragmentShader: 'uniform sampler2D tDiffuse; uniform vec2 uDir; uniform vec2 uRes; uniform float uAmt; uniform float uTop; uniform float uBot; varying vec2 vUv; void main(){ float m = max(smoothstep(uTop, 1.0, vUv.y), 1.0 - smoothstep(0.0, uBot, vUv.y)); vec2 st = uDir / uRes * uAmt * m; vec4 c = texture2D(tDiffuse, vUv) * 0.2270270270; c += (texture2D(tDiffuse, vUv + st * 1.3846153846) + texture2D(tDiffuse, vUv - st * 1.3846153846)) * 0.3162162162; c += (texture2D(tDiffuse, vUv + st * 3.2307692308) + texture2D(tDiffuse, vUv - st * 3.2307692308)) * 0.0702702703; gl_FragColor = c; }' };
+function addTilt() { tiltH = new ShaderPass(TILT_SH); tiltV = new ShaderPass(TILT_SH); tiltH.uniforms.uDir.value = new THREE.Vector2(1, 0); tiltV.uniforms.uDir.value = new THREE.Vector2(0, 1); tiltH.uniforms.uRes.value = new THREE.Vector2(innerWidth, innerHeight); tiltV.uniforms.uRes.value = new THREE.Vector2(innerWidth, innerHeight); composer.addPass(tiltH); composer.addPass(tiltV); }
+let tiltF = 0;
+function updateTilt(dt, menu) {
+  if (!tiltH) return; const on = TILT !== 'off'; tiltH.enabled = tiltV.enabled = on; if (!on) return;
+  const p = menu ? TILTS.strong : TILTS[TILT], busy = !menu && G && (G.finale || G.hordeA !== null || G.hordeShow > 0 || G.boss) ? 1 : 0;
+  tiltF += (busy - tiltF) * Math.min(1, dt * 2.5);
+  const amt = p.amt * (1 - 0.85 * tiltF), v = new THREE.Vector2(); renderer.getDrawingBufferSize(v);
+  for (const t of [tiltH, tiltV]) { t.uniforms.uAmt.value = amt; t.uniforms.uTop.value = p.top; t.uniforms.uBot.value = p.bot; t.uniforms.uRes.value.copy(v); }
+}
+function setTilt(t) { TILT = t; try { localStorage.setItem('lro.tilt', t); } catch (e) {} const l = 'Tilt-shift: ' + t.charAt(0).toUpperCase() + t.slice(1); $('btilt').textContent = l; $('ptilt').textContent = l; }
+const cycleTilt = () => { setTilt({ off: 'subtle', subtle: 'strong', strong: 'off' }[TILT]); if (G) toast($('ptilt').textContent); };
 function setupPost() {
-  if (QUAL !== 'high') return;
+  if (QUAL !== 'high') { try { composer = new EffectComposer(renderer); composer.addPass(new RenderPass(scene, camera)); composer.addPass(new OutputPass()); addTilt(); } catch (e) { composer = null; } return; }
   try {
     composer = new EffectComposer(renderer);
     composer.addPass(new RenderPass(scene, camera));
@@ -340,13 +373,14 @@ function setupPost() {
     composer.addPass(new ShaderPass({ uniforms: { tDiffuse: { value: null } },
       vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
       fragmentShader: 'uniform sampler2D tDiffuse; varying vec2 vUv; void main(){ vec4 c = texture2D(tDiffuse, vUv); float l = dot(c.rgb, vec3(0.299, 0.587, 0.114)); c.rgb = mix(vec3(l), c.rgb, 1.1); c.rgb = (c.rgb - 0.5) * 1.07 + 0.5; c.rgb *= vec3(1.02, 1.0, 0.97); float d = distance(vUv, vec2(0.5)); c.rgb *= mix(1.0, 0.68, smoothstep(0.42, 0.9, d)); gl_FragColor = c; }' }));
+    addTilt();
   } catch (e) { composer = null; console.warn('post fx off', e); }
 }
 setupPost();
 addEventListener('resize', () => { resize(); if (composer) { composer.setSize(innerWidth, innerHeight); if (gtao) gtao.setSize(innerWidth, innerHeight); } });
 resize(); if (composer) { composer.setSize(innerWidth, innerHeight); if (gtao) gtao.setSize(innerWidth, innerHeight); }
 try { const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = 0.35; } catch (e) {}
-function draw() { if (composer) composer.render(); else renderer.render(scene, camera); }
+function draw() { if (composer && (QUAL === 'high' || TILT !== 'off')) composer.render(); else renderer.render(scene, camera); }
 const hemi = new THREE.HemisphereLight('#e6eef5', '#5b5144', 1.2); scene.add(hemi);
 const sun = new THREE.DirectionalLight('#fff0d4', 1.9); sun.position.set(40, 80, 25); scene.add(sun); scene.add(sun.target);
 sun.castShadow = true; { const S = (localStorage.getItem && (() => { try { return localStorage.getItem('lro.gfx'); } catch (e) { return null; } })() === 'low') || innerWidth < 700 ? 1024 : 2048; sun.shadow.radius = 3; sun.shadow.mapSize.set(S, S); const sc = sun.shadow.camera; sc.left = -44; sc.right = 44; sc.top = 44; sc.bottom = -44; sc.near = 1; sc.far = 220; sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.05; }
@@ -358,8 +392,12 @@ function applyTOD(k) {
   scene.background.copy(TOD.sky[0]).lerp(TOD.sky[1], k); scene.fog.color.copy(scene.background);
   hemi.color.copy(TOD.hs[0]).lerp(TOD.hs[1], k); hemi.groundColor.copy(TOD.hg[0]).lerp(TOD.hg[1], k);
   sun.color.copy(TOD.sc[0]).lerp(TOD.sc[1], k); sun.intensity = TOD.si[0] + (TOD.si[1] - TOD.si[0]) * k; hemi.intensity = TOD.hi[0] + (TOD.hi[1] - TOD.hi[0]) * k;
-  const lk = Math.max(0, (k - 0.35) / 0.65); lampMat.color.copy(TOD.lamp[0]).lerp(TOD.lamp[1], lk).multiplyScalar(1 + lk * 1.6);
+  const lk = Math.max(0, (Math.min(1, k) - 0.35) / 0.65); lampMat.color.copy(TOD.lamp[0]).lerp(TOD.lamp[1], lk).multiplyScalar(1 + lk * 1.6);
+  const n = Math.max(0, Math.min(1, (k - 1) / 0.6));
+  if (n > 0) { scene.background.lerp(NIGHT.sky, n); scene.fog.color.copy(scene.background); hemi.color.lerp(NIGHT.hs, n); hemi.groundColor.lerp(NIGHT.hg, n); sun.color.lerp(NIGHT.sc, n); sun.intensity += (NIGHT.si - sun.intensity) * n; hemi.intensity += (NIGHT.hi - hemi.intensity) * n; }
+  scene.fog.near = 72 - 30 * n; scene.fog.far = 128 - 30 * n;
 }
+const NIGHT = { sky: C_('#18202e'), hs: C_('#5d6f92'), hg: C_('#16131c'), sc: C_('#a9bde6'), si: 0.55, hi: 0.5 };
 function sunFollow(x, z) { sun.position.set(x + 38, 70, z + 22); sun.target.position.set(x, 0, z); }
 
 const matCache = {};
@@ -370,10 +408,23 @@ const PRISM = new THREE.CylinderGeometry(0.5, 0.5, 1, 3, 1); PRISM.rotateX(Math.
 
 // ---------- World ----------
 let world, rects, circs, cgrid, buildings, pois, truck, parts, mmBase, rescues = [], bars = [], spinners = [], ents = [], caches = [], waters = [], BUSGEO;
-const LEVELS = [
-  { name: 'Harlow County', sub: 'Small town to farmland', theme: 'farm', base: 0, vehicle: 'pickup', zones: ['Edge of town', 'Small town', 'Main Street', 'Farmland', 'The farm'], goal: 'The truck is at the far farm.' },
-  { name: 'Pine Ridge', sub: 'Subdivisions, strip mall, the bus depot', theme: 'suburb', base: 1.5, vehicle: 'bus', zones: ['Subdivision gate', 'Pine Ridge Estates', 'Strip mall', 'Ridge Park', 'Bus depot'], goal: 'A school bus is waiting at the depot.' }
-];
+const STOPS = {
+  rawlins: { name: 'Rawlins, WY', sub: 'Small town to farmland', theme: 'farm', base: 0, tier: 1, tod: [0, 0.6], vehicle: 'pickup', zones: ['Edge of town', 'Small town', 'Main Street', 'Farmland', 'The farm'], goal: 'The truck is at the far farm.' },
+  laramie: { name: 'Laramie, WY', sub: 'Subdivisions, strip mall, the bus depot', theme: 'suburb', base: 0.5, tier: 2, tod: [0.45, 0.95], vehicle: 'bus', zones: ['Subdivision gate', 'College Heights', 'Strip mall', 'Campus park', 'Bus depot'], goal: 'A school bus is waiting at the depot.' },
+  idaho: { name: 'Idaho Falls, ID', sub: 'Potato farms at night', theme: 'farm', base: 1.0, tier: 3, tod: [1.35, 1.6], vehicle: 'pickup', zones: ['Highway exit', 'Old town', 'Grain row', 'Potato fields', 'Packing sheds'], goal: 'A farm truck sits by the packing sheds.' },
+  boise: { name: 'Boise, ID (crossroads)', sub: 'Suburbs under the capitol, at dawn', theme: 'suburb', base: 1.5, tier: 4, tod: [0.1, 0.5], vehicle: 'bus', zones: ['Interstate ramp', 'Bench subdivisions', 'Strip mall', 'Capitol park', 'Transit depot'], goal: 'A city bus is fuelled up at the depot.', end: 'The bus pulls onto the interstate toward Oregon. Seattle is still 500 miles off.' },
+  denver: { name: 'Denver suburbs, CO', sub: 'Cul-de-sacs at dusk', theme: 'suburb', base: 1.0, tier: 3, tod: [0.7, 1.25], vehicle: 'bus', zones: ['Toll road', 'Aurora estates', 'Outlet mall', 'Reservoir park', 'Bus barn'], goal: 'A shuttle bus is parked in the bus barn.' },
+  springs: { name: 'Colorado Springs, CO', sub: 'Ranch land below the army base, at night', theme: 'farm', base: 1.5, tier: 4, tod: [1.3, 1.6], vehicle: 'pickup', zones: ['Base fence', 'Old Colorado City', 'Main drag', 'Ranch land', 'The ranch'], goal: 'A ranch truck is in the far barn.', end: 'The truck turns south on I-25. New Mexico, then the border.' }
+};
+const ROUTES = { north: ['idaho', 'boise'], south: ['denver', 'springs'] };
+const ROUTE_INFO = { north: { n: 'North, toward Seattle', d: 'Idaho Falls at night, then Boise at dawn. Rosie says the ferries are still running.' }, south: { n: 'South, toward Mexico', d: 'Denver suburbs at dusk, then Colorado Springs at night. Rosie says the border has opened.' } };
+const LEVELS = [STOPS.rawlins, STOPS.laramie, STOPS.idaho, STOPS.boise];
+function setRoute(r) { LEVELS[2] = STOPS[ROUTES[r][0]]; LEVELS[3] = STOPS[ROUTES[r][1]]; if (G) G.route = r; }
+const TIER_HP = [1, 1.2, 1.4, 1.6, 1.8, 2.1, 2.4, 2.7, 3.0, 3.4], TIER_DN = [1, 1.1, 1.25, 1.35, 1.5, 1.6, 1.75, 1.9, 2.0, 2.2];
+let stressTier = 0;
+const tierNow = () => stressTier || LEVELS[LV].tier || 1;
+const todK = () => { const T = LEVELS[LV].tod || [0, 1]; const k = T[0] + (T[1] - T[0]) * Math.min(1, G.lt / 600); return G.finale && T[1] <= 1 ? Math.max(k, 0.85) : k; };
+const isNight = () => G && todK() > 1.15;
 let LV = 0;
 function entAt(x, z) { for (const e of ents) if (x > e.x0 && x < e.x1 && z > e.z0 && z < e.z1) return e; return null; }
 function navGoal(ox, oz, ob, tx, tz, tb) {
@@ -1171,6 +1222,7 @@ function newGame(seed) {
   const A = ARCH[chosen] || ARCH.drifter, mhp = CFG.hp + (A.hp || 0) + 10 * ml('tough');
   P = { x: 0, z: 6, hp: mhp, maxhp: mhp, lvl: 1, xp: 0, face: Math.PI, walk: 0, hurtT: 0, bin: null };
   G = { t: 0, lt: 0, kills: 0, maxProg: 0, maxZone: 0, zonesTotal: 0, escapes: 0, unlocked: [], spawnAcc: 0, parts: new Set(), finale: false, finT: 0, ready: false, queue: 0, threat: 0, cdT: {}, wl: Object.assign({ pistol: 1, shotgun: 0, bat: 0, molotov: 0 }, A.w), arch: A, need: A.need || 2, noise: 0, scrap: 3 * ml('scav'), leads: [], groanT: 2, beatT: 0, fullT: 0, pl: { speed: 0, maxhp: 0, magnet: 0, dmg: 0, cd: 0 }, cl: { cdmg: 0, crate: 0, chp: 0, cregen: 0, crev: 0, cslot: 0 }, mmT: 0, fadeT: 0, near: [], shake: 0, hordeT: 80, hordeA: null, hordeShow: 0, revived: false, inv: 0 };
+  setRoute('north'); G.route = null; G.extraBase = 0; G.nextBase = 0;
   F = []; setBuildButton(); torso.material.color.set(A.c); $('needN').textContent = G.need; player.visible = true;
   loadLevel(0);
   state = 'play'; show(null);
@@ -1180,6 +1232,7 @@ function loadLevel(lv) {
   if (fires) { for (const f of fires) scene.remove(f.m); for (const r of rings) scene.remove(r.m); }
   buildWorld(curSeed * 31 + lv * 977, lv); rand = Math.random;
   Object.assign(G, { lt: 0, maxProg: 0, maxZone: 0, parts: new Set(), finale: false, finT: 0, ready: false, leads: [], hordeT: 80, hordeA: null, hordeShow: 0, spawnAcc: 0, noise: 0 });
+  G.extraBase = G.nextBase || 0; G.nextBase = 0;
   P.x = 0; P.z = 6; P.bin = null; P.face = Math.PI;
   Z = []; gems = []; meds = []; buls = []; decalN = 0; decalIM.count = 0; fires = []; rings = []; scraps = []; bars = []; for (const b of builds) b.dead = true; builds = []; PRT = [];
   F = F.filter(f => !f.dead && !f.down);
@@ -1192,8 +1245,8 @@ function loadLevel(lv) {
   if (holders.length) { const h = pick(holders); G.leads.push({ part: h.part, poi: h, exact: false, text: `Radio: someone left the ${h.part} out in ${CFG.zones[h.zone].name}.` }); }
   renderLeads();
   document.querySelectorAll('#parts span').forEach(s2 => s2.classList.remove('got'));
-  $('finale').classList.add('hidden'); $('lvname').textContent = `${LEVELS[lv].name} · level ${lv + 1}/${LEVELS.length}`;
-  toast(`Head north. ${LEVELS[lv].goal}`);
+  $('finale').classList.add('hidden'); $('lvname').textContent = `${LEVELS[lv].name} · stop ${lv + 1}/${LEVELS.length}`;
+  toast(`Head north. ${LEVELS[lv].goal}`); if (isNight()) setTimeout(() => toast('Night: more of them, and they move faster. Stay in the light.'), 3500);
 }
 function proceedOrWin() {
   G.escapes++; G.zonesTotal += G.maxZone + 1;
@@ -1212,15 +1265,63 @@ function drive(dt) {
   if (G.driveT > 1.5) $('fade').style.opacity = 1;
   if (G.driveT > 2.5 && !G.loaded) {
     G.loaded = true; P.hp = Math.min(P.maxhp, P.hp + P.maxhp * 0.25);
-    loadLevel(LV + 1); player.visible = true;
+    openRoad();
+  }
+}
+function arrive() {
+  { loadLevel(LV + 1); player.visible = true;
     $('lvt').textContent = LEVELS[LV].name; $('lvs').textContent = `Level ${LV + 1}: ${LEVELS[LV].sub}`;
     const c = $('lvcard'); c.classList.remove('on'); void c.offsetWidth; c.classList.add('on');
     $('fade').style.opacity = 0; state = 'play';
   }
 }
+// ---------- Road stop ----------
+const EVENTS = [
+  { k: 'gas', n: 'Gas station', d: 'Pick through the shelves: +8 scrap.', go: () => { G.scrap += 8; } },
+  { k: 'camp', n: 'Camp by the road', d: 'Rest up. You and your crew heal 40%.', go: () => { P.hp = Math.min(P.maxhp, P.hp + P.maxhp * 0.4); for (const f of F) if (!f.dead) f.hp = Math.min(f.max, f.hp + f.max * 0.4); } },
+  { k: 'hitch', n: 'Hitchhiker', d: 'A stranger joins your crew, but the stop brings company: the next map starts at +0.5 threat.', ok: () => F.filter(f => !f.dead).length < CFG.maxFollowers + G.cl.cslot, go: () => hitch() },
+  { k: 'wreck', n: 'Wreck on the shoulder', d: 'Loot the crash: a free level-up when you arrive, but you take 15% damage.', go: () => { addXP(CFG.xpNeed(P.lvl) - P.xp); P.hp = Math.max(1, P.hp - P.maxhp * 0.15); } },
+  { k: 'diner', n: 'Boarded-up diner', d: 'A quiet meal: heal 20% and +4 scrap.', go: () => { P.hp = Math.min(P.maxhp, P.hp + P.maxhp * 0.2); G.scrap += 4; } }
+];
+let roadPick = null, routePick = null;
+function hitch() {
+  const a = pick(Object.keys(ARCH).filter(k => k !== chosen && !F.some(f => !f.dead && f.arch === k))), nm = pick(NAMES.filter(n => !F.some(f => f.name === n)));
+  const hp = (70 + 40 * G.cl.chp) * (1 + 0.1 * ml('lead'));
+  F.push({ name: nm, arch: a, x: 0, z: 8.5, hp, max: hp, down: false, downT: 0, revive: 0, dead: false, g: null, face: 0, walk: 0, cd: 0.5 });
+  G.nextBase = 0.5; toast(`${nm} the ${ARCH[a].n} climbs in.`);
+}
+function atlasSVG() {
+  const P2 = { rawlins: [34, 62], laramie: [116, 62], idaho: [200, 26], boise: [286, 26], denver: [200, 100], springs: [286, 100] };
+  const path = ['rawlins', 'laramie', ...(G.route ? ROUTES[G.route] : [])], next = LV + 1;
+  const keyOf = st => Object.keys(STOPS).find(k => STOPS[k] === st);
+  const done = new Set(LEVELS.slice(0, LV + 1).map(keyOf));
+  const line = (a, b, on) => `<line x1="${P2[a][0]}" y1="${P2[a][1]}" x2="${P2[b][0]}" y2="${P2[b][1]}" stroke="${on ? '#f2b33d' : '#5a5248'}" stroke-width="${on ? 3 : 2}" ${on ? '' : 'stroke-dasharray="4 4"'}/>`;
+  let o = '<svg viewBox="0 0 330 128" xmlns="http://www.w3.org/2000/svg" font-family="Oswald,sans-serif" font-size="10">';
+  const segs = [['rawlins', 'laramie'], ['laramie', 'idaho'], ['idaho', 'boise'], ['laramie', 'denver'], ['denver', 'springs']];
+  for (const [a, b] of segs) o += line(a, b, path.includes(a) && path.includes(b));
+  for (const k in P2) { const [x, y] = P2[k], st = STOPS[k], isDone = done.has(k), isNext = LEVELS[next] === st && (next < 2 || G.route);
+    o += `<circle cx="${x}" cy="${y}" r="${isNext ? 8 : 6}" fill="${isDone ? '#f2b33d' : '#26231f'}" stroke="${isNext ? '#7fd8e8' : isDone ? '#f2b33d' : '#7a7064'}" stroke-width="2"/>`;
+    o += `<text x="${x}" y="${y + (y < 62 ? -13 : 20)}" text-anchor="middle" fill="${isDone || isNext ? '#f4efe4' : '#9a9084'}">${st.name.split(',')[0].replace(' suburbs', '')}</text>`; }
+  o += '<text x="322" y="30" text-anchor="end" fill="#9a9084" font-size="9">Seattle</text><text x="322" y="104" text-anchor="end" fill="#9a9084" font-size="9">Mexico</text>';
+  return o + '</svg>';
+}
+function openRoad() {
+  state = 'road'; roadPick = null; routePick = G.route || null;
+  const cross = LV === 1 && !G.route;
+  $('roadt').textContent = `Road stop after ${LEVELS[LV].name.split(' (')[0]}`;
+  $('roads').textContent = cross ? 'Rosie\'s signal is fading. Two roads lead out of Laramie.' : `Next: ${LEVELS[LV + 1].name}. ${LEVELS[LV + 1].sub}.`;
+  $('atlas').innerHTML = atlasSVG();
+  const pool = shuffle(EVENTS.filter(e => !e.ok || e.ok())).slice(0, 3), box = $('revents'); box.innerHTML = '';
+  for (const e of pool) { const b = document.createElement('button'); b.innerHTML = `<b>${e.n}</b><span>${e.d}</span>`; b.onclick = () => { roadPick = e; [...box.children].forEach(c => c.classList.toggle('on', c === b)); roadReady(); }; box.appendChild(b); }
+  $('rroutes').classList.toggle('hidden', !cross); const rb = $('rroute'); rb.innerHTML = '';
+  if (cross) for (const r of ['north', 'south']) { const b = document.createElement('button'); b.innerHTML = `<b>${ROUTE_INFO[r].n}</b><span>${ROUTE_INFO[r].d}</span>`; b.onclick = () => { routePick = r; setRoute(r); [...rb.children].forEach(c => c.classList.toggle('on', c === b)); $('atlas').innerHTML = atlasSVG(); $('roads').textContent = `Next: ${LEVELS[LV + 1].name}. ${LEVELS[LV + 1].sub}.`; roadReady(); }; rb.appendChild(b); }
+  roadReady(); show('road');
+}
+function roadReady() { $('roadgo').disabled = !(roadPick && (LV !== 1 || routePick)); }
+$('roadgo').onclick = () => { if ($('roadgo').disabled) return; roadPick.go(); show(null); arrive(); };
 function renderLeads() { const b = $('leads'); b.innerHTML = ''; const open = G.leads.filter(l => !G.parts.has(l.part)); const l = open[open.length - 1]; if (!l) return; b.innerHTML = ICO.radio; const t = document.createElement('span'); t.className = 't'; const k = document.createElement('b'); k.textContent = l.part.charAt(0).toUpperCase() + l.part.slice(1) + ': '; t.append(k, document.createTextNode(l.text.replace(/^Radio: /, ''))); b.appendChild(t); }
 const MENUS = ['title', 'select', 'upg', 'how'];
-function show(id) { for (const o of [...MENUS, 'lvlup', 'pause', 'end']) $(o).classList.toggle('hidden', o !== id); const inMenu = !G || MENUS.includes(id); $('hud').classList.toggle('hidden', inMenu); const off = inMenu || id === 'pause' || id === 'end'; for (const b of ['muteb', 'camb', 'pauseb', 'barb']) $(b).classList.toggle('hidden', off); if (MENUS.includes(id)) menuScr = id; }
+function show(id) { for (const o of [...MENUS, 'lvlup', 'pause', 'end', 'road']) $(o).classList.toggle('hidden', o !== id); const inMenu = !G || MENUS.includes(id); $('hud').classList.toggle('hidden', inMenu); const off = inMenu || id === 'pause' || id === 'end' || id === 'road'; for (const b of ['muteb', 'camb', 'pauseb', 'barb']) $(b).classList.toggle('hidden', off); if (MENUS.includes(id)) menuScr = id; }
 
 // ---------- Input ----------
 const keys = {}; let joy = null;
@@ -1228,6 +1329,8 @@ addEventListener('keydown', e => {
   keys[e.code] = true;
   if (state === 'lvlup' && /Digit[123]/.test(e.code)) { const b = $('choices').children[+e.code.slice(5) - 1]; if (b) b.click(); }
   if (e.code === 'KeyC') camMode = 1 - camMode;
+  if (e.code === 'KeyT') cycleTilt();
+  if (e.code === 'KeyF') { fpsOn = !fpsOn; $('fps').classList.toggle('hidden', !stressTier && !fpsOn); }
   if (e.code === 'KeyE') tryTruck();
   if (e.code === 'KeyB') placeBarricade();
   if (e.code === 'KeyM') toggleMute();
@@ -1258,7 +1361,11 @@ $('cyes').onclick = () => {
 $('bgfx').textContent = 'Graphics: ' + (QUAL === 'high' ? 'High' : 'Low');
 $('bgfx').onclick = () => { try { localStorage.setItem('lro.gfx', QUAL === 'high' ? 'low' : 'high'); } catch (e) {} location.reload(); };
 $('newseed').onclick = () => { seedIn.value = Math.floor(Math.random() * 99999); };
-$('resume').onclick = () => { state = 'play'; show(null); };
+$('resume').onclick = () => { state = 'play'; show(null); if (G.stressBurst) { G.stressBurst = false; spawnBurst(Math.round(60 * TIER_DN[stressTier - 1])); } };
+$('btilt').onclick = cycleTilt; $('ptilt').onclick = cycleTilt; setTilt(TILT);
+const STRESS = [0, 4, 6, 8, 10];
+$('pstress').onclick = () => { stressTier = STRESS[(STRESS.indexOf(stressTier) + 1) % STRESS.length]; $('pstress').textContent = stressTier ? `Stress test: stop ${stressTier} (\u00d7${TIER_HP[stressTier - 1]} health, \u00d7${TIER_DN[stressTier - 1]} density)` : 'Stress test: off'; $('fps').classList.toggle('hidden', !stressTier && !fpsOn); if (stressTier && G) G.stressBurst = true; };
+let fpsOn = false, fpsT = 0, fpsN = 0, fpsWorst = 0;
 $('quit').onclick = () => newGame(curSeed);
 $('again').onclick = () => { audioInit(); newGame(curSeed); };
 $('again2').onclick = () => { seedIn.value = Math.floor(Math.random() * 99999); goMenu('select'); };
@@ -1270,16 +1377,16 @@ function threatInfo() {
   const p = G.maxProg; let zi = zoneOf(p); const from = ZONE_FROM[zi], to = CFG.zones[zi].to;
   const zt = zi + Math.min(0.999, (p - from) / (to - from));
   const tt = G.lt / 60 / CFG.timeFloorMin;
-  let th = Math.max(zt, tt) + LEVELS[LV].base; if (G.finale) th += 0.4 + 0.8 * finProg();
+  let th = Math.max(zt, tt) + LEVELS[LV].base + (G.extraBase || 0) + (stressTier ? (stressTier - 1) * 0.5 : 0); if (G.finale) th += 0.4 + 0.8 * finProg();
   const i = Math.min(4, Math.floor(th)), f = Math.min(1, th - i);
   return { th, dens: DENS[i] + (DENS[i + 1] - DENS[i]) * f };
 }
 function spawnOne(type, R, ang) {
-  const t = ZT[type]; if (Z.length >= CFG.maxZ + 55) return;
+  const t = ZT[type]; if (Z.length >= CFG.maxZ * Math.min(1.6, TIER_DN[tierNow() - 1] * 1.25) + 55) return;
   for (let k = 0; k < 8; k++) {
     const a = ang !== undefined ? ang + (Math.random() - 0.5) * 0.9 : Math.random() * Math.PI * 2, x = P.x + Math.cos(a) * R, z = P.z + Math.sin(a) * R;
     if (blocked(x, z)) continue;
-    const hp = t.hp * (1 + 0.32 * G.threat);
+    const hp = t.hp * (1 + 0.32 * G.threat) * TIER_HP[tierNow() - 1];
     Z.push({ type, x, z, hp, max: hp, tint: TINTS[Math.floor(Math.random() * TINTS.length)], sp: rr(t.sp[0], t.sp[1]), r: t.r, hit: 0, bob: Math.random() * 6, sx: 0, sz: 0, side: 0, sideT: 0, lx: x, lz: z, chk: 0, kb: 0, kx: 0, kz: 0 });
     return;
   }
@@ -1497,13 +1604,13 @@ function win() { end(true); }
 function end(won) {
   state = 'end';
   $('endt').textContent = won ? 'You got out.' : 'You died.';
-  $('ends').textContent = won ? 'The bus swings onto the highway toward the city. That is the end of this prototype.' : `Killed in ${CFG.zones[zoneOf(progOf(P.z))].name}, ${LEVELS[LV].name}.`;
+  $('ends').textContent = won ? (LEVELS[LV].end || 'You made it out.') + ' That is the end of this test journey.' : `Killed in ${CFG.zones[zoneOf(progOf(P.z))].name}, ${LEVELS[LV].name}.`;
   const out = won ? F.filter(f => !f.dead && !f.down) : [];
   const zones = G.zonesTotal + (won ? 0 : G.maxZone + 1);
   const earned = Math.floor(G.kills / 8) + P.lvl * 2 + zones * 6 + G.escapes * 40 + (won ? 60 : 0);
   meta.caps += earned; saveMeta(); renderShop();
   $('unl').textContent = `+${earned} caps for upgrades.` + (G.unlocked.length ? ` New survivors unlocked: ${G.unlocked.join(', ')}.` : '');
-  const st = [['Time', fmt(G.t)], ['Reached', `${LEVELS[LV].name} (level ${LV + 1})`], ['Level', P.lvl], ['Kills', G.kills], ['Escapes', G.escapes], ['Survivors with you', won ? out.length : F.filter(f => !f.dead).length], ['Playing as', G.arch.n], ['Caps earned', '+' + earned], ['Seed', curSeed]];
+  const st = [['Time', fmt(G.t)], ['Reached', `${LEVELS[LV].name} (stop ${LV + 1})`], ['Route', G.route ? ROUTE_INFO[G.route].n : 'not chosen yet'], ['Level', P.lvl], ['Kills', G.kills], ['Escapes', G.escapes], ['Survivors with you', won ? out.length : F.filter(f => !f.dead).length], ['Playing as', G.arch.n], ['Caps earned', '+' + earned], ['Seed', curSeed]];
   const box = $('endstats'); box.innerHTML = ''; for (const [a, b] of st) { const d = document.createElement('div'); const s = document.createElement('span'); s.textContent = a; const v = document.createElement('b'); v.textContent = b; d.append(s, v); box.appendChild(d); }
   show('end');
 }
@@ -1538,12 +1645,13 @@ function update(dt) {
   const ti = threatInfo(); G.threat = ti.th;
   // spawning
   const fp = G.finale ? finProg() : 0;
-  const cap = Math.min(CFG.maxZ, CFG.capBase + CFG.capPerDensity * ti.dens + (G.finale ? 20 + 40 * fp : 0));
+  const tdn = TIER_DN[tierNow() - 1] * (isNight() ? 1.25 : 1);
+  const cap = Math.min(CFG.maxZ * Math.min(1.6, tdn), (CFG.capBase + CFG.capPerDensity * ti.dens) * tdn + (G.finale ? 20 + 40 * fp : 0));
   G.noise *= Math.exp(-0.35 * dt);
-  G.spawnAcc += dt * CFG.spawnPerSec * ti.dens * (G.finale ? 1.3 + 0.7 * fp : 1) * (1 + Math.min(0.9, G.noise * 0.08));
+  G.spawnAcc += dt * CFG.spawnPerSec * ti.dens * tdn * (G.finale ? 1.3 + 0.7 * fp : 1) * (1 + Math.min(0.9, G.noise * 0.08));
   if (!G.finale && G.lt > 40) { G.hordeT -= dt;
     if (G.hordeT <= 4 && G.hordeA === null) { G.hordeA = Math.random() * Math.PI * 2; toast('A horde is coming!'); sfx('scream'); }
-    if (G.hordeT <= 0) { const n = Math.floor(16 + G.threat * 9); for (let k = 0; k < n; k++) spawnOne(pickType(), spawnRadius() + Math.random() * 8, G.hordeA); G.hordeLast = G.hordeA; G.hordeA = null; G.hordeShow = 4; G.hordeT = Math.max(45, rr(70, 95) - G.threat * 5); } }
+    if (G.hordeT <= 0) { const n = Math.floor((16 + G.threat * 9) * tdn); for (let k = 0; k < n; k++) spawnOne(pickType(), spawnRadius() + Math.random() * 8, G.hordeA); G.hordeLast = G.hordeA; G.hordeA = null; G.hordeShow = 4; G.hordeT = Math.max(45, rr(70, 95) - G.threat * 5); } }
   if (G.hordeShow > 0) G.hordeShow -= dt;
   G.groanT -= dt; if (G.groanT <= 0) { G.groanT = 1.5 + Math.random() * 3; if (Z.length > 3) sfx('groan'); }
   while (G.spawnAcc >= 1) { G.spawnAcc--; if (Z.length < cap) spawnOne(pickType(), spawnRadius() + Math.random() * 4); }
@@ -1645,10 +1753,10 @@ function render(dt) {
     const a = performance.now() / 1000 * 0.05;
     if (menuScr === 'select') { if (camera.zoom !== 2.8) { camera.zoom = 2.8; camera.updateProjectionMatrix(); } const b2 = performance.now() / 1000 * 0.25; const sx0 = 0, sz0 = -6; camera.position.set(sx0 + 30 + Math.cos(b2) * 6, 34, sz0 + 30 + Math.sin(b2) * 6); camera.lookAt(sx0 - 2.6, 1.1, sz0 + 2.6); player.position.set(sx0, 0, sz0); player.rotation.y = 0.4; PH.armR.rotation.x = -0.3; legL.rotation.x = 0; legR.rotation.x = 0; }
     else { if (camera.zoom !== 1) { camera.zoom = 1; camera.updateProjectionMatrix(); } camera.position.set(Math.cos(a) * 48, 46, -20 + Math.sin(a) * 48); camera.lookAt(0, 0, -20); }
-    applyTOD(0.3); sunFollow(0, -20); draw(); return; }
+    applyTOD(0.3); sunFollow(0, -20); updateTilt(0.016, true); draw(); return; }
   if (camera.zoom !== 1) { camera.zoom = 1; camera.updateProjectionMatrix(); }
   const off = CAMS[camMode];
-  applyTOD(Math.max(Math.min(1, G.lt / 600), G.finale ? 0.85 : 0)); sunFollow(P.x, P.z);
+  applyTOD(todK()); sunFollow(P.x, P.z); updateTilt(dt, state === 'road');
   G.shake = Math.max(0, G.shake - dt * 1.5); const sh = G.shake * G.shake * 1.2, jx = (Math.random() - 0.5) * sh, jz = (Math.random() - 0.5) * sh;
   camera.position.set(P.x + off.x + jx, off.y, P.z + off.z + jz); camera.lookAt(P.x + jx, 0, P.z + jz);
   const counts = {}; for (const k in ZT) counts[k] = 0;
@@ -1667,7 +1775,7 @@ function render(dt) {
       const v = new THREE.Vector3(P.x + Math.cos(ha) * 14, 0, P.z + Math.sin(ha) * 14).project(camera); let sx = v.x, sy = -v.y; const m = Math.hypot(sx, sy) || 1; sx /= m; sy /= m;
       const R2 = Math.min(innerWidth, innerHeight) * 0.38; el.style.left = (innerWidth / 2 + sx * R2) + 'px'; el.style.top = (innerHeight / 2 + sy * R2) + 'px'; el.style.transform = `translate(-50%,-50%) rotate(${Math.atan2(sx, -sy)}rad)`; } }
   for (const sp of spinners) sp.rotation.z += dt * 1.2;
-  const dusk = Math.max(0, Math.min(1, (Math.max(Math.min(1, G.lt / 600), G.finale ? 0.85 : 0) - 0.45) / 0.55));
+  const dusk = Math.max(0, Math.min(1, (todK() - 0.45) / 0.55));
   lampLights(dusk, dt); torch.intensity = 2.6 * dusk; torch.position.set(P.x, 2.4, P.z); torch.target.position.set(P.x + Math.sin(P.face) * 9, 0, P.z + Math.cos(P.face) * 9);
   if (truck.userData.head) truck.userData.head.intensity = G.ready ? 6 : 0;
   for (const f of F) { if (f.dead) continue; f.ring.position.set(f.x, 0.07, f.z); f.ring.material.color.set(f.down ? '#ff5a4a' : '#8fe07a'); const rs = f.down ? 1.3 + Math.sin(tt * 8) * 0.15 : 1; f.ring.scale.set(rs, 1, rs); f.ring.material.opacity = f.down ? 0.5 + f.revive / 2.5 * 0.5 : 0.7; }
@@ -1714,7 +1822,9 @@ function render(dt) {
 
 let last = performance.now();
 function loop(now) {
-  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  const rdt = (now - last) / 1000, dt = Math.min(0.05, rdt); last = now;
+  fpsT += rdt; fpsN++; fpsWorst = Math.max(fpsWorst, rdt);
+  if (fpsT >= 1) { if (!$('fps').classList.contains('hidden')) $('fps').textContent = `${Math.round(fpsN / fpsT)} fps · worst ${Math.round(fpsWorst * 1000)} ms · ${Z.length} zombies · stop ${G ? tierNow() : '-'}`; fpsT = 0; fpsN = 0; fpsWorst = 0; }
   if (state === 'play') update(dt); else if (state === 'drive') drive(dt);
   render(state === 'play' || state === 'drive' ? dt : 0);
   requestAnimationFrame(loop);
@@ -1725,7 +1835,7 @@ if (location.hostname.endsWith('github.io')) {
   const ai = document.createElement('link'); ai.rel = 'apple-touch-icon'; ai.href = 'icon-192.png'; document.head.appendChild(ai);
   if ('serviceWorker' in navigator) navigator.serviceWorker.getRegistrations().then(rs => rs.forEach(r => r.unregister())).catch(() => {});
 }
-window.LRO = { get state() { return state; }, CFG, get ents() { return ents; }, get LV() { return LV; }, meta: () => meta, get F() { return F; }, get rescues() { return rescues; }, get bars() { return bars; }, get builds() { return builds; }, setArch: k => { G.arch = ARCH[k]; setBuildButton(); }, place: () => placeBarricade(), get G() { return G; }, get P() { return P; }, get Z() { return Z; }, get pois() { return pois; }, get truck() { return truck; } };
+window.LRO = { get state() { return state; }, proceed: () => proceedOrWin(), get LEVELS() { return LEVELS; }, todK: () => todK(), tier: () => tierNow(), get TILT() { return TILT; }, tiltAmt: () => tiltH && tiltH.uniforms.uAmt.value, CFG, get ents() { return ents; }, get LV() { return LV; }, meta: () => meta, get F() { return F; }, get rescues() { return rescues; }, get bars() { return bars; }, get builds() { return builds; }, setArch: k => { G.arch = ARCH[k]; setBuildButton(); }, place: () => placeBarricade(), get G() { return G; }, get P() { return P; }, get Z() { return Z; }, get pois() { return pois; }, get truck() { return truck; } };
 buildWorld(+seedIn.value || 1);
 P = { x: 0, z: 6 }; camera.position.set(34, 46, 40); camera.lookAt(0, 0, 6);
 renderer.render(scene, camera);
