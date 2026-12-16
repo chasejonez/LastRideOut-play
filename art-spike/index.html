@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Last Ride Out · Art spike</title>
+<style>html,body{touch-action:none;color:#e8e0d0;-webkit-user-select:none;user-select:none;background:#0b0b0d;height:100%;margin:0;font:13px/1.3 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow:hidden}canvas{display:block}#fps{left:8px;top:calc(8px + env(safe-area-inset-top));white-space:pre;pointer-events:none;z-index:3;background:#0a0a0cb8;border-radius:6px;padding:6px 9px;font:12px/1.35 ui-monospace,Consolas,monospace;position:fixed}#fps b{color:#ffd48a;font-size:20px}#ui{right:8px;top:calc(8px + env(safe-area-inset-top));z-index:3;flex-direction:column;align-items:flex-end;gap:6px;display:flex;position:fixed}#ui button{color:#efe3c8;background:#181511d1;border:1px solid #5a5040;border-radius:8px;min-width:44px;min-height:44px;padding:0 12px;font:600 13px system-ui,sans-serif}#ui button:active{background:#5a4630}#blast{right:18px;bottom:calc(22px + env(safe-area-inset-bottom));color:#ffe1a8;z-index:3;background:#502814bf;border:2px solid #b8863e;border-radius:50%;width:84px;height:84px;font:700 14px system-ui;position:fixed}#stick{pointer-events:none;z-index:2;border:2px solid #ffe6be59;border-radius:50%;width:120px;height:120px;display:none;position:fixed;transform:translate(-50%,-50%)}#stick i{background:#ffdcaa66;border-radius:50%;width:46px;height:46px;margin:-23px;position:absolute;top:50%;left:50%}#help{left:8px;bottom:calc(8px + env(safe-area-inset-bottom));color:#bfb39b;opacity:.85;pointer-events:none;z-index:3;max-width:52vw;font-size:12px;position:fixed}@media (max-width:600px){#fps{font-size:10.5px}#fps b{font-size:16px}#ui button{min-height:44px;padding:0 9px;font-size:12px}#help{display:none}#ui{top:calc(86px + env(safe-area-inset-top))}}#load{color:#cdbb98;z-index:5;background:#0b0b0d;justify-content:center;align-items:center;font:600 16px system-ui;display:flex;position:fixed;inset:0}</style>
+  <script type="module" crossorigin src="./js/index-CHX9OoLa.js"></script>
+</head>
+<body>
+<div id="load">Loading the art spike…</div>
+<div id="fps"></div>
+<div id="ui">
+  <button id="bTime">Night</button>
+  <button id="bQual">Medium</button>
+  <button id="bCrowd">300</button>
+  <button id="bCam">Rotate ⟳</button>
+  <button id="bZoom">Close-up</button>
+  <button id="bAnim">Anim: auto</button>
+</div>
+<button id="blast">BLAST</button>
+<div id="stick"><i></i></div>
+<div id="help">Move: WASD / drag · Q,E rotate · Space blast · T time · G quality · Z close-up</div>
+</body>
+</html>
