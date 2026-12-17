@@ -2,7 +2,8 @@
   "blender": "5.3.1",
   "files": {
     "drifter.glb": 310544,
-    "farm_kit.glb": 417068,
+    "farm_kit.glb": 417072,
+    "landmarks.glb": 655600,
     "pickup.glb": 224012,
     "terrain.glb": 432852,
     "terrain_corner.json": 5442,
@@ -111,6 +112,22 @@
           "gem": 12
         },
         "total": 12572
+      }
+    },
+    "landmarks": {
+      "note": "Church, water tower, windmill (tower and wheel), school bus",
+      "files": [
+        "landmarks.glb"
+      ],
+      "stats": {
+        "tris": {
+          "church": 3396,
+          "water_tower": 1736,
+          "windmill_tower": 880,
+          "windmill_wheel": 780,
+          "school_bus": 2376
+        },
+        "total": 9168
       }
     },
     "drifter": {
