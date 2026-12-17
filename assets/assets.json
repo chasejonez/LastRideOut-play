@@ -1,10 +1,12 @@
 {
   "blender": "5.3.1",
   "files": {
+    "camp_kit.glb": 111932,
     "drifter.glb": 310544,
     "farm_kit.glb": 417072,
     "landmarks.glb": 655600,
     "pickup.glb": 224012,
+    "raider.glb": 310064,
     "terrain.glb": 432852,
     "terrain_corner.json": 5442,
     "terrain_height.bin": 40804,
@@ -143,6 +145,44 @@
           "playset": 888
         },
         "total": 3748
+      }
+    },
+    "camp_kit": {
+      "note": "Sandbag wall, fire barrel, tarp lean-to, stash footlocker, tyre pile",
+      "files": [
+        "camp_kit.glb"
+      ],
+      "stats": {
+        "tris": {
+          "sandbags": 360,
+          "fire_barrel": 320,
+          "tarp": 132,
+          "stash": 192,
+          "tire_pile": 428
+        },
+        "total": 1432
+      }
+    },
+    "raider": {
+      "note": "Raider on the shared rig: bandana mask, hood, scrap shoulder plate, slung rifle",
+      "files": [
+        "raider.glb"
+      ],
+      "stats": {
+        "tris": 1148,
+        "bones": 20,
+        "animations": [
+          "idle",
+          "walk",
+          "run",
+          "shamble",
+          "lunge",
+          "hit",
+          "death",
+          "downed",
+          "revive",
+          "build"
+        ]
       }
     },
     "drifter": {
