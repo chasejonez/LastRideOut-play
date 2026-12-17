@@ -1,0 +1,115 @@
+{
+  "blender": "5.3.1",
+  "files": {
+    "drifter.glb": 310544,
+    "farm_kit.glb": 376044,
+    "pickup.glb": 224008,
+    "terrain.glb": 432852,
+    "terrain_corner.json": 5442,
+    "terrain_height.bin": 40804,
+    "terrain_rocks.glb": 45372,
+    "zombie_walker.glb": 318744,
+    "zombie_walker_vat.bin": 1999104,
+    "zombie_walker_vat.json": 1360
+  },
+  "assets": {
+    "terrain": {
+      "note": "Terrain corner with sculpted edges, and its rocks",
+      "files": [
+        "terrain.glb",
+        "terrain_corner.json",
+        "terrain_height.bin",
+        "terrain_rocks.glb"
+      ],
+      "stats": {
+        "tris": {
+          "terrain": 4232,
+          "rocks": 400
+        },
+        "playHeightRange": 1.03,
+        "heightRange": 12.8
+      }
+    },
+    "farm_kit": {
+      "note": "Farmhouse kit pieces, fence, trees, barrel",
+      "files": [
+        "farm_kit.glb"
+      ],
+      "stats": {
+        "tris": {
+          "wall": 60,
+          "wall_window": 396,
+          "wall_window_lit": 396,
+          "wall_window_broken": 332,
+          "wall_window_boarded": 484,
+          "wall_door": 308,
+          "corner_post": 44,
+          "foundation": 176,
+          "gable": 148,
+          "roof": 116,
+          "roof_ridge": 88,
+          "porch_deck": 276,
+          "porch_roof": 80,
+          "porch_post": 44,
+          "porch_rail": 308,
+          "porch_steps": 220,
+          "chimney": 240,
+          "fence": 132,
+          "tree_oak": 192,
+          "tree_oak_b": 192,
+          "tree_dead": 142,
+          "barrel": 276,
+          "hay_bale": 164
+        },
+        "total": 4814
+      }
+    },
+    "pickup": {
+      "note": "Pickup truck (abandoned, flat tyre)",
+      "files": [
+        "pickup.glb"
+      ],
+      "stats": {
+        "tris": 3112
+      }
+    },
+    "drifter": {
+      "note": "The Drifter, skinned, with every animation",
+      "files": [
+        "drifter.glb"
+      ],
+      "stats": {
+        "tris": 1156,
+        "bones": 20,
+        "animations": [
+          "idle",
+          "walk",
+          "run",
+          "shamble",
+          "lunge",
+          "hit",
+          "death",
+          "downed",
+          "revive",
+          "build"
+        ]
+      }
+    },
+    "zombie_walker": {
+      "note": "Walker zombie crowd: 4 body variants, vertex animation textures",
+      "files": [
+        "zombie_walker.glb",
+        "zombie_walker_vat.bin",
+        "zombie_walker_vat.json"
+      ],
+      "stats": {
+        "tris": {
+          "walker_gaunt": 972,
+          "walker_farmer": 1008,
+          "walker_hoodie": 972,
+          "walker_dress": 1004
+        }
+      }
+    }
+  }
+}
