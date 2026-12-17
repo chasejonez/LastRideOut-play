@@ -2,12 +2,13 @@
   "blender": "5.3.1",
   "files": {
     "drifter.glb": 310544,
-    "farm_kit.glb": 376048,
+    "farm_kit.glb": 417068,
     "pickup.glb": 224012,
     "terrain.glb": 432852,
     "terrain_corner.json": 5442,
     "terrain_height.bin": 40804,
     "terrain_rocks.glb": 45372,
+    "town_kit.glb": 948876,
     "zombie_walker.glb": 318744,
     "zombie_walker_vat.bin": 1999104,
     "zombie_walker_vat.json": 1360
@@ -37,12 +38,14 @@
       ],
       "stats": {
         "tris": {
-          "wall": 60,
-          "wall_window": 396,
-          "wall_window_lit": 396,
-          "wall_window_broken": 332,
-          "wall_window_boarded": 484,
-          "wall_door": 308,
+          "wall": 72,
+          "wall_window": 432,
+          "wall_window_lit": 432,
+          "wall_window_broken": 368,
+          "wall_window_boarded": 520,
+          "wall_door": 332,
+          "wall_doorway": 276,
+          "door_step": 88,
           "corner_post": 44,
           "foundation": 176,
           "gable": 148,
@@ -61,7 +64,7 @@
           "barrel": 276,
           "hay_bale": 164
         },
-        "total": 4814
+        "total": 5358
       }
     },
     "pickup": {
@@ -71,6 +74,43 @@
       ],
       "stats": {
         "tris": 3112
+      }
+    },
+    "town_kit": {
+      "note": "Brick shop pieces, barn pieces, loot (crate, cache, first aid, scrap, XP gem)",
+      "files": [
+        "town_kit.glb"
+      ],
+      "stats": {
+        "tris": {
+          "brick_wall": 400,
+          "brick_window": 664,
+          "brick_window_lit": 620,
+          "brick_window_boarded": 884,
+          "storefront": 444,
+          "storefront_broken": 468,
+          "store_door": 488,
+          "brick_doorway": 632,
+          "brick_doorway3": 676,
+          "cornice": 276,
+          "brick_corner": 44,
+          "roof_flat": 12,
+          "ac_unit": 256,
+          "awning": 188,
+          "barn_wall": 208,
+          "barn_window": 592,
+          "barn_doorway3": 864,
+          "barn_bigdoor": 1308,
+          "barn_roof": 332,
+          "barn_gable": 1252,
+          "barn_corner": 44,
+          "crate": 1068,
+          "cache_box": 308,
+          "medkit": 244,
+          "scrap": 288,
+          "gem": 12
+        },
+        "total": 12572
       }
     },
     "drifter": {
