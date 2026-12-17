@@ -10,6 +10,7 @@
     "terrain_height.bin": 40804,
     "terrain_rocks.glb": 45372,
     "town_kit.glb": 948876,
+    "yard_kit.glb": 279000,
     "zombie_walker.glb": 318744,
     "zombie_walker_vat.bin": 1999104,
     "zombie_walker_vat.json": 1360
@@ -128,6 +129,20 @@
           "school_bus": 2376
         },
         "total": 9168
+      }
+    },
+    "yard_kit": {
+      "note": "Detached garage, picnic shelter, playground set",
+      "files": [
+        "yard_kit.glb"
+      ],
+      "stats": {
+        "tris": {
+          "garage": 1540,
+          "shelter": 1320,
+          "playset": 888
+        },
+        "total": 3748
       }
     },
     "drifter": {
