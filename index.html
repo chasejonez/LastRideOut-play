@@ -8,8 +8,8 @@
 <meta name="description" content="Last Ride Out: a zombie survivors-like road trip out of a dead America.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;700&family=Saira+Stencil+One&display=swap" rel="stylesheet">
-  <script type="module" crossorigin src="./assets/index-BgaeDRRJ.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-Beuo-Tur.css">
+  <script type="module" crossorigin src="./assets/index-CnEOiHo6.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-D5z-eGKJ.css">
 </head>
 <body>
 <canvas id="gl"></canvas>
@@ -44,7 +44,8 @@
     <h1 class="logo">Last Ride Out</h1>
     <p class="tag">Roam the dead town. Find the parts. Get the engine running. Don't look back.</p>
     <div class="mbtns">
-      <button id="bplay" class="big">Play</button>
+      <button id="bcont" class="big hidden">Continue journey<span class="small" id="contd"></span></button>
+      <button id="bplay" class="big">New journey</button>
       <button id="bupg" class="alt big">Upgrades <span class="pill">Tabs <b id="caps1">0</b></span></button>
       <button id="bhow" class="alt big">How to play</button>
       <button id="bgfx" class="alt">Graphics: High</button>
@@ -94,15 +95,17 @@
   </div>
 </div>
 <div id="confirm" class="ov hidden"><div class="card"><h2>Erase your save?</h2><p>This removes all tabs, upgrades and unlocked survivors on this device. It can't be undone.</p><div class="btns"><button id="cyes">Erase save</button><button class="alt" id="cno">Cancel</button></div></div></div>
+<div id="jconfirm" class="ov hidden"><div class="card"><h2 id="jct">Start a new journey?</h2><p id="jcd"></p><div class="btns"><button id="jyes">Start over</button><button class="alt" id="jno">Cancel</button></div></div></div>
 <div id="lvlup" class="ov hidden"><div class="card"><h2>Level up: pick one</h2><p class="small">Keys 1, 2, 3 or tap.</p><div id="choices"></div></div></div>
-<div id="pause" class="ov hidden"><div class="card"><h2>Paused</h2><div class="btns"><button id="resume">Resume</button><button class="alt" id="ptilt">Tilt-shift: Subtle</button><button class="alt" id="pstress">Stress test: off</button><button class="alt" id="quit">Restart run</button><button class="alt" id="pmenu">Main menu</button></div></div></div>
+<div id="pause" class="ov hidden"><div class="card"><h2>Paused</h2><div class="btns"><button id="resume">Resume</button><button class="alt" id="ptilt">Tilt-shift: Subtle</button><button class="alt" id="pstress">Stress test: off</button><button class="alt hidden" id="pskip">Skip map (dev)</button><button class="alt" id="pmenu">Quit to title</button><button class="alt" id="quit">Abandon journey</button></div></div></div>
 <div id="end" class="ov hidden"><div class="card"><h2 id="endt">You died</h2><p id="ends"></p><div class="stats" id="endstats"></div><p id="unl"></p><div class="btns"><button id="again">Try again</button><button class="alt" id="again2">Change survivor</button><button class="alt" id="tomenu">Main menu</button></div></div></div>
 
 <div id="fade"></div>
 <div id="road" class="ov hidden"><div class="card"><h2 id="roadt">Road stop</h2><p class="small" id="roads"></p><div id="atlas"></div>
+<div id="rroutes"><h3 id="rrt">Crossroads: choose your road</h3><div id="rroute" class="rgrid"></div></div>
 <h3>Pick one</h3><div id="revents" class="rgrid"></div>
 <div id="wbench" class="hidden"><h3>Workbench · <span id="wscrap">0</span> scrap</h3><div id="wbtns" class="rgrid wgrid"></div></div>
-<div id="rroutes"><h3>Crossroads: choose your road</h3><div id="rroute" class="rgrid"></div></div>
+
 <div class="btns"><button id="roadgo" disabled>Drive on</button></div></div></div>
 <div id="fps" class="hidden"></div>
 <div id="lvcard"><b id="lvt"></b><span id="lvs"></span></div>
