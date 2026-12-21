@@ -8,8 +8,8 @@
 <meta name="description" content="Last Ride Out: a zombie survivors-like road trip out of a dead America.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;700&family=Saira+Stencil+One&display=swap" rel="stylesheet">
-  <script type="module" crossorigin src="./assets/index-CnEOiHo6.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-D5z-eGKJ.css">
+  <script type="module" crossorigin src="./assets/index-BgnW2Hwd.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-DMm0IksK.css">
 </head>
 <body>
 <canvas id="gl"></canvas>
@@ -52,6 +52,7 @@
       <button id="btilt" class="alt">Tilt-shift: Subtle</button>
       <button id="breset" class="alt">Reset save</button>
     </div>
+    <p class="small" id="refund"></p>
     <p class="small" id="loading">Loading…</p>
     <p class="small" id="buildlbl"></p>
   </div>
@@ -72,7 +73,7 @@
 <div id="upg" class="ov menu hidden">
   <div class="mwrap wide">
     <h2 class="mh">Upgrades <span class="pill">Tabs <b id="caps">0</b></span></h2>
-    <p class="small">Every run earns tabs, even when you die, and scrap you didn't spend turns into tabs. Upgrades are permanent.</p>
+    <p class="small">Every journey earns tabs, even when you die, and scrap you didn't spend turns into tabs. Tabs unlock more choice at the road stops: more card slots, a reroll, gold cards and new cards.</p>
     <div id="shop"></div>
     <div class="btns"><button class="alt" id="uback">Back</button></div>
   </div>
@@ -85,7 +86,8 @@
       <li>The horde locks to the furthest point you've reached. Going back doesn't make it easier.</li>
       <li>Light beams mark buildings worth looting. Three hold truck parts; leads in the bottom left narrow them down.</li>
       <li>Doorways lead inside. Zombies follow you in.</li>
-      <li>Hordes arrive from one direction, marked by a red arrow. Each survivor has their own ability (B) that recharges after use. Spend scrap at the workbench on road stops.</li>
+      <li>Hordes arrive from one direction, marked by a red arrow. Each survivor has their own ability (B) that recharges after use.</li>
+      <li>At every road stop, spend scrap on road cards for the next map. Gold cards last the whole journey.</li>
       <li>Blue beams are survivors. Up to 2 follow and fight. Get them out alive and they become playable.</li>
       <li>Guns are loud, and noise draws more zombies.</li>
       <li>Start the vehicle at the end of each level and hold out until it runs.</li>
@@ -103,8 +105,8 @@
 <div id="fade"></div>
 <div id="road" class="ov hidden"><div class="card"><h2 id="roadt">Road stop</h2><p class="small" id="roads"></p><div id="atlas"></div>
 <div id="rroutes"><h3 id="rrt">Crossroads: choose your road</h3><div id="rroute" class="rgrid"></div></div>
-<h3>Pick one</h3><div id="revents" class="rgrid"></div>
-<div id="wbench" class="hidden"><h3>Workbench · <span id="wscrap">0</span> scrap</h3><div id="wbtns" class="rgrid wgrid"></div></div>
+<div id="revbox"><h3>Pick one</h3><div id="revents" class="rgrid"></div></div>
+<div id="wbench" class="hidden"><h3>Road cards · <span id="wscrap">0</span> scrap · <span id="wslots"></span></h3><div id="wbtns" class="rgrid wgrid"></div><button class="alt hidden" id="wreroll">Reroll the cards</button></div>
 
 <div class="btns"><button id="roadgo" disabled>Drive on</button></div></div></div>
 <div id="fps" class="hidden"></div>
