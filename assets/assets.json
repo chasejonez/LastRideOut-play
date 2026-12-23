@@ -12,6 +12,7 @@
     "terrain_height.bin": 40804,
     "terrain_rocks.glb": 45372,
     "town_kit.glb": 948876,
+    "vehicles.glb": 2504732,
     "yard_kit.glb": 279000,
     "zombie_walker.glb": 318744,
     "zombie_walker_vat.bin": 1999104,
@@ -131,6 +132,33 @@
           "school_bus": 2376
         },
         "total": 9168
+      }
+    },
+    "vehicles": {
+      "note": "Every vehicle a map can be left in: ranger SUV, police cruiser, minivan, ambulance, campus shuttle, motorhome, limo bus, Humvee, tow truck, farm truck, semi, logging truck, snowplow, army truck, armored truck, fire engine",
+      "files": [
+        "vehicles.glb"
+      ],
+      "stats": {
+        "tris": {
+          "veh_ranger_suv": 1904,
+          "veh_police_cruiser": 1752,
+          "veh_minivan": 1424,
+          "veh_ambulance": 2160,
+          "veh_campus_shuttle": 2060,
+          "veh_motorhome": 1820,
+          "veh_limo_bus": 1660,
+          "veh_humvee": 1292,
+          "veh_tow_truck": 2340,
+          "veh_farm_truck": 2736,
+          "veh_semi_truck": 3248,
+          "veh_logging_truck": 3792,
+          "veh_snowplow": 2276,
+          "veh_army_truck": 2448,
+          "veh_armored_truck": 2164,
+          "veh_fire_engine": 2392
+        },
+        "total": 35468
       }
     },
     "yard_kit": {
